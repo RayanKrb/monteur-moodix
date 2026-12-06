@@ -14,8 +14,8 @@ Un serveur **MCP** qui donne à Claude tout **DaVinci Resolve Studio 21**, **san
 
 ## En 5 minutes
 
-1. **Télécharge** : `git clone https://github.com/RayanKrb/mcp-resolve.git "$HOME\mcp-resolve"` (ou bouton vert *Code › Download ZIP*, puis dézippe).
-2. **Branche le MCP dans Claude** : `claude mcp add resolve --scope user -- python "$HOME\mcp-resolve\mcp_resolve.py"`
+1. **Télécharge** : `git clone https://github.com/RayanKrb/monteur-moodix.git "$HOME\monteur-moodix"` (ou bouton vert *Code › Download ZIP*, puis dézippe).
+2. **Branche le MCP dans Claude** : `claude mcp add resolve --scope user -- python "$HOME\monteur-moodix\mcp_resolve.py"`
 3. **Installe le plugin** : double-clique `extension\Installer.cmd`, puis ferme et rouvre Resolve.
 4. Dans Resolve : *Espace de travail › Intégrations de workflows › **Monteur Moodix***.
 5. Dans le plugin : roue en haut à droite › **Mes dossiers** (où sont tes vidéos, tes sons). C'est tout.
@@ -33,7 +33,7 @@ En haut à droite : la timeline ouverte (clique pour en changer).
 ## 1. Installation (détails)
 
 ```powershell
-git clone https://github.com/RayanKrb/mcp-resolve.git "$HOME\mcp-resolve"
+git clone https://github.com/RayanKrb/monteur-moodix.git "$HOME\monteur-moodix"
 ```
 
 Prérequis :
@@ -44,7 +44,7 @@ Prérequis :
 ## 2. Le brancher dans Claude
 
 ```powershell
-claude mcp add resolve --scope user -- python "$HOME\mcp-resolve\mcp_resolve.py"
+claude mcp add resolve --scope user -- python "$HOME\monteur-moodix\mcp_resolve.py"
 ```
 
 Puis ouvre une **nouvelle** session et vérifie avec `claude mcp list` : `resolve … ✓ Connected`.
