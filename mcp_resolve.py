@@ -19,8 +19,9 @@ import bruitages as B
 import ameliorations as A
 import styles as ST
 import reglages as RG
+import moodix_disque as MD
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 WORK = os.path.join(HERE, "_mcp_work"); os.makedirs(WORK, exist_ok=True)
 
 
@@ -395,7 +396,7 @@ SOURCE = os.environ.get("MONTEUR_SOURCE", "Claude")       # qui pilote : « Clau
 
 def _noter(outil, args, ok):
     """Une ligne par action dans monteur/journal.jsonl : le panneau de suivi et l'extension lisent le même fichier."""
-    if outil in ("resolve_suivi", "resolve_etat", "resolve_tete"):
+    if outil in ("resolve_suivi", "resolve_etat", "resolve_tete", "resolve_monteur"):
         return
     try:
         import time
@@ -497,7 +498,46 @@ def resolve_suivi(a):
             "dernieres_actions": journal[::-1]}
 
 
+
+# ───────────────────────── le panneau « Monteur » dans la conversation (projets Moodix → clips → style → monter) ─────────────────────────
+PANNEAU_MONTEUR = os.path.join(HERE, "panneau", "monteur.html")
+URI_MONTEUR = "ui://resolve/monteur.html"
+PANNEAUX = {URI_PANNEAU: ("Suivi du montage", PANNEAU), URI_MONTEUR: ("Monteur Moodix", PANNEAU_MONTEUR)}
+UI = {"resolve_suivi": URI_PANNEAU, "resolve_monteur": URI_MONTEUR}
+
+def _choix_plugin():
+    """Le projet Moodix choisi dans le plugin (même choix des deux côtés)."""
+    try:
+        r = json.load(open(os.path.join(os.environ.get("APPDATA", ""), "Monteur Resolve", "reglages.json"), encoding="utf-8"))
+        return {"projet": r.get("projetMoodix") or "", "conversation": r.get("convMoodix") or ""}
+    except Exception:
+        return {"projet": "", "conversation": ""}
+
+def resolve_monteur(a):
+    """Panneau Monteur : action=ouvrir (projets Moodix + styles), fichiers (projet, conversation, genre), vignettes (chemins)."""
+    act = a.get("action") or "ouvrir"
+    if act == "fichiers":
+        return {"fichiers": [{"chemin": f["chemin"], "nom": f["nom"], "genre": f["genre"]}
+                             for f in MD.fichiers(a.get("projet") or "", a.get("conversation"), a.get("genre"))]}
+    if act == "vignettes":
+        return {"vignettes": {c: MD.vignette(c) for c in (a.get("chemins") or [])[:40]}}
+    st = []
+    for x in ST._tous().values():
+        v = x.get("vitrine") or {}
+        st.append({"id": x["id"], "nom": v.get("titre") or x.get("nom") or x["id"], "accroche": v.get("accroche") or x.get("en_une_phrase", ""),
+                   "plans": len(x.get("creneaux", [])), "duree": round(sum(c.get("s", 0) for c in x.get("creneaux", [])))})
+    etat = {"ouvert": False}
+    if _resolve_lance():
+        try:
+            e = resolve_etat({}); etat = {"ouvert": True, "projet": e["projet"], "timeline": e["timeline"]}
+        except Exception:
+            pass
+    return {"moodix": bool(MD.dossier()), "projets": MD.resume(), "choix": _choix_plugin(), "styles": st, "resolve": etat}
+
+
 TOOLS = {
+    "resolve_monteur": (resolve_monteur, "PANNEAU MONTEUR dans la conversation : ses projets Moodix (projet › vidéo), ses clips à cocher, ses styles, et un bouton « Monter ». À ouvrir quand il veut faire un montage ou choisir ses vidéos (« on fait un montage », « montre-moi mes vidéos »). Sans argument = ouvre le panneau. action=fichiers (projet, conversation, genre clip|image) liste les fichiers ; vignettes (chemins) sert au panneau. Ne modifie rien.",
+                        {"action": "string", "projet": "string", "conversation": "string", "genre": "string", "chemins": "array"}),
     "resolve_etat": (resolve_etat, "État de Resolve : version, projet, timeline, page, look du nœud Timeline.", {}),
     "resolve_projet": (resolve_projet, "Projets : action=lister|ouvrir|creer|sauver|format_vertical|reglages|exporter_drp|page (nom, chemin, page, valeurs, fps, w, h).",
                        {"action": "string", "nom": "string", "chemin": "string", "page": "string", "valeurs": "object", "fps": "number", "w": "number", "h": "number"}),
@@ -586,16 +626,17 @@ def _handle(m):
                                 "(panneau ou question à boutons), il choisit, puis suivre les étapes du style."}
     if meth == "tools/list":
         return {"tools": [{"name": n, "description": d, "inputSchema": _schema(pr, n),
-                           **({"_meta": {"ui": {"resourceUri": URI_PANNEAU}, "ui/resourceUri": URI_PANNEAU}} if n == "resolve_suivi" else {})}
+                           **({"_meta": {"ui": {"resourceUri": UI[n]}, "ui/resourceUri": UI[n]}} if n in UI else {})}
                           for n, (f, d, pr) in TOOLS.items()]}
     if meth == "resources/list":
-        return {"resources": [{"uri": URI_PANNEAU, "name": "Suivi du montage", "mimeType": "text/html;profile=mcp-app"}]}
+        return {"resources": [{"uri": u, "name": nom, "mimeType": "text/html;profile=mcp-app"} for u, (nom, f) in PANNEAUX.items()]}
     if meth == "resources/templates/list":
         return {"resourceTemplates": []}
     if meth == "resources/read":
-        if m["params"].get("uri") != URI_PANNEAU:
+        u = m["params"].get("uri")
+        if u not in PANNEAUX:
             raise ValueError("ressource inconnue")
-        return {"contents": [{"uri": URI_PANNEAU, "mimeType": "text/html;profile=mcp-app", "text": open(PANNEAU, encoding="utf-8").read()}]}
+        return {"contents": [{"uri": u, "mimeType": "text/html;profile=mcp-app", "text": open(PANNEAUX[u][1], encoding="utf-8").read()}]}
     if meth == "tools/call":
         name = m["params"]["name"]; args = m["params"].get("arguments") or {}
         buf = io.StringIO()
@@ -609,10 +650,14 @@ def _handle(m):
                         pass
                 res = TOOLS[name][0](args)
             txt = json.dumps(res, ensure_ascii=False, default=str, indent=1)
+            if name == "resolve_monteur":                          # le panneau a tout ; l'IA n'a besoin que du résumé (pas des images)
+                txt = (f"{len(res['vignettes'])} vignettes envoyées au panneau." if "vignettes" in res else
+                       json.dumps(res["fichiers"], ensure_ascii=False, indent=1) if "fichiers" in res else
+                       "Panneau Monteur ouvert (projets Moodix : " + ", ".join(p["nom"] for p in res["projets"]) + "). Il choisit ses clips et son style dedans ; son choix arrive en message.")
             logs = buf.getvalue().strip()
             _noter(name, args, True)
             out = {"content": [{"type": "text", "text": (logs + "\n" if logs else "") + txt}]}
-            if name == "resolve_suivi":
+            if name in UI:
                 out["structuredContent"] = res
             return out
         except Exception as e:

@@ -76,9 +76,9 @@ def rpc(method, params=None):
     srv.stdin.write(json.dumps({"jsonrpc": "2.0", "id": n, "method": method, "params": params or {}}) + "\n"); srv.stdin.flush()
     return json.loads(srv.stdout.readline())
 init = rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}})
-t("MCP : version, consigne des styles dans les instructions", init["result"]["serverInfo"]["version"] == "1.5.0" and "resolve_styles" in init["result"]["instructions"])
+t("MCP : version, consigne des styles dans les instructions", init["result"]["serverInfo"]["version"] == "1.6.0" and "resolve_styles" in init["result"]["instructions"])
 tools = rpc("tools/list")["result"]["tools"]
-t("MCP : 27 outils dont resolve_styles", len(tools) == 27 and any(x["name"] == "resolve_styles" for x in tools), len(tools))
+t("MCP : 28 outils dont resolve_styles", len(tools) == 28 and any(x["name"] == "resolve_styles" for x in tools), len(tools))
 r = rpc("tools/call", {"name": "resolve_styles", "arguments": {"action": "lister"}})["result"]
 t("MCP : lister", not r.get("isError") and "phonk" in r["content"][0]["text"], r["content"][0]["text"][:90].replace("\n", " "))
 r = rpc("tools/call", {"name": "resolve_styles", "arguments": {"action": "voir", "style": "zelda"}})["result"]

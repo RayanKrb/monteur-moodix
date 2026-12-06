@@ -1,5 +1,8 @@
 # Historique des versions — MCP Resolve
 
+## 1.6.0 — 07/12/2026
+- **Panneau « Monteur » dans la conversation** (`resolve_monteur`, MCP Apps `ui://resolve/monteur.html`) : 1 projet Moodix › 2 vidéo › 3 clips à cocher dans l'ordre (vignettes) › 4 style, puis « Monter » envoie le choix dans le chat. Les projets Moodix sont lus sur le disque (`moodix_disque.py`), Moodix peut être fermé. 28 outils.
+
 ## 1.5.0 — 06/12/2026
 - **Deux couches** : le cœur (ce dépôt) ne contient plus rien de personnel. Les dossiers, les styles et les règles de chacun vivent dans `perso/` (hors Git) : `perso/reglages.json`, `perso/styles/*.json`, `perso/REGLES.md`. `reglages.py` les lit pour le serveur, l'atelier et le plugin. `styles/base.json` = style d'exemple. `GUIDE.md` = guide générique pour l'IA.
 - Plugin : page **Mes dossiers** dans les réglages (dossiers + clé Freesound, jamais réaffichée), Moodix devenu facultatif, **choix de la timeline en haut à droite**, onglet Suivi allégé (détails repliés, propositions en boutons), **dictée** (micro → texte, moteur de Moodix) et lecture des réponses à voix haute.

@@ -13,7 +13,7 @@ si ce fichier existe, et dans les fichiers listés par `perso/reglages.json` (cl
 ## Méthode
 1. `resolve_etat` puis `resolve_lire_montage` pour voir où on en est. `resolve_sauvegarde` avant toute modification
    (faite aussi automatiquement). Ne jamais remonter par-dessus des retouches faites à la main.
-2. Nouveau montage : `resolve_styles` (lister) → la personne choisit → `grille` (style, morceau, drop) → `preparer`
+2. Nouveau montage : ouvrir le panneau `resolve_monteur` (projets Moodix, clips, style, « Monter ») ; sinon `resolve_styles` (lister) → la personne choisit → `grille` (style, morceau, drop) → `preparer`
    → `verifier` → `studio` monter / effets / look. Les clips, c'est elle qui les choisit : ne pas choisir à sa place.
 3. Poser les clips ORIGINAUX entiers (poignées), une timeline par montage.
 4. Pas de rendu ni d'export sans demande. Pour regarder : `resolve_voir` (image fixe, ce n'est pas un rendu).

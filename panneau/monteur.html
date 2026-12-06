@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+<title>Monteur Moodix</title>
+<style>
+  :root { --fond:#0c0b0e; --p1:#121116; --p2:#18171c; --p3:#222027; --trait:rgba(238,232,222,.09); --trait2:rgba(238,232,222,.16);
+          --tx:#eee8de; --mu:#8b8891; --ac:#d0cadd; --ink:#171320; --or:#d6b77e; --rouge:#f0938d; --vert:#87ba97; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--tx); font:14px/1.4 "Jost",system-ui,"Segoe UI",sans-serif; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+  .tout { padding:14px 14px 0; }
+  header { display:flex; align-items:center; gap:10px; }
+  .marque { display:flex; align-items:center; gap:9px; font-family:"Gloock",Georgia,serif; font-size:19px; }
+  .marque small { font-family:"Jost",system-ui,sans-serif; font-size:10px; letter-spacing:.2em; color:var(--mu); text-transform:uppercase; margin-left:6px; }
+  .etat { margin-left:auto; display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--mu); max-width:55%; }
+  .etat i { width:7px; height:7px; border-radius:50%; background:var(--rouge); flex:none; } .etat.ok i { background:var(--vert); }
+  .etat span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .etape { margin-top:16px; }
+  .etape h2 { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mu); font-weight:500; }
+  .etape h2 b { width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:var(--p3); color:var(--tx); font-size:10.5px; letter-spacing:0; }
+  .etape h2 .act { margin-left:auto; text-transform:none; letter-spacing:0; font-size:12px; color:var(--mu); }
+  .etape h2 .act:hover { color:var(--tx); }
+  .puces { display:flex; gap:6px; flex-wrap:wrap; }
+  .puce { padding:7px 12px; border-radius:999px; border:1px solid var(--trait2); font-size:13px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; transition:.12s; }
+  .puce small { color:var(--mu); margin-left:5px; } .puce:hover { border-color:var(--ac); }
+  .puce.on { background:var(--ac); color:var(--ink); border-color:var(--ac); } .puce.on small { color:#4b4560; }
+  .filtres { display:flex; gap:4px; margin-bottom:8px; }
+  .filtres button { padding:4px 10px; border-radius:999px; font-size:12px; color:var(--mu); } .filtres button.on { background:var(--p3); color:var(--tx); }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:7px; }
+  .t { position:relative; aspect-ratio:9/16; border-radius:10px; overflow:hidden; background:var(--p2); border:1px solid var(--trait); transition:.12s; }
+  .t img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s; } .t img.ok { opacity:1; }
+  .t:hover { border-color:var(--trait2); }
+  .t .n { position:absolute; top:6px; right:6px; width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(238,232,222,.55); background:rgba(12,11,14,.45);
+          display:grid; place-items:center; font-size:11px; font-weight:600; color:transparent; }
+  .t.on { border-color:var(--ac); box-shadow:0 0 0 1.5px var(--ac) inset; } .t.on .n { background:var(--ac); border-color:var(--ac); color:var(--ink); }
+  .t .g { position:absolute; left:6px; bottom:6px; font-size:9.5px; padding:1px 6px; border-radius:999px; background:rgba(12,11,14,.7); color:var(--mu); }
+  .plus { margin-top:8px; width:100%; padding:8px; border-radius:10px; border:1px dashed var(--trait2); color:var(--mu); font-size:12.5px; }
+  .styles { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:7px; }
+  .st { text-align:left; padding:9px 11px; border-radius:12px; border:1px solid var(--trait2); background:var(--p1); transition:.12s; }
+  .st b { display:block; font-family:"Gloock",Georgia,serif; font-weight:400; font-size:16px; }
+  .st span { display:block; font-size:11.5px; color:var(--mu); margin-top:1px; } .st:hover { border-color:var(--ac); }
+  .st.on { border-color:var(--ac); background:rgba(208,202,221,.1); }
+  .vide { color:var(--mu); font-size:13px; padding:10px 0; }
+  .barre { position:sticky; bottom:0; margin-top:16px; padding:10px 14px 12px; display:flex; align-items:center; gap:10px;
+           background:linear-gradient(transparent,var(--fond) 30%); }
+  .barre .res { flex:1; min-width:0; font-size:13px; color:var(--mu); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .barre .res b { color:var(--tx); font-weight:500; }
+  .cta { background:var(--ac); color:var(--ink); font-weight:600; padding:9px 18px; border-radius:999px; font-size:13.5px; } .cta:disabled { opacity:.35; cursor:default; }
+  .bt { padding:9px 14px; border-radius:999px; border:1px solid var(--trait2); font-size:13.5px; }
+</style></head><body>
+<div class="tout">
+  <header>
+    <div class="marque"><svg viewBox="0 0 16 16" width="24" height="24"><rect width="16" height="16" rx="3.5" fill="#141318" stroke="rgba(238,232,222,.14)" stroke-width=".4"/><path d="M2.85 5.56A5.7 5.7 0 1 0 13.15 5.56A5.15 5.15 0 0 1 2.85 5.56Z" fill="#EEE8DE"/></svg><span>Monteur<small>Moodix</small></span></div>
+    <div class="etat" id="etat"><i></i><span>…</span></div>
+  </header>
+  <div id="corps"><p class="vide">Chargement de tes projets…</p></div>
+</div>
+<div class="barre"><div class="res" id="res">Choisis tes clips</div><button class="bt" id="parler">En parler</button><button class="cta" id="monter" disabled>Monter</button></div>
+<script>
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let n = 0; const attente = new Map();
+const envoyer = m => window.parent.postMessage({ jsonrpc:'2.0', ...m }, '*');
+const demander = (method, params) => new Promise((ok, non) => { const id = ++n; attente.set(id, { ok, non }); envoyer({ id, method, params }); });
+const dire = texte => demander('ui/message', { role:'user', content:[{ type:'text', text:texte }] }).catch(() => {});
+const outil = (args) => demander('tools/call', { name:'resolve_monteur', arguments:args }).then(lire);
+const lire = res => res && (res.structuredContent || (() => { try { const t = res.content.find(c => c.type === 'text').text; return JSON.parse(t.slice(t.indexOf('{'))); } catch { return null; } })());
+function taille() { envoyer({ method:'ui/notifications/size-changed', params:{ width:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight } }); }
+
+const S = { d:null, projet:'', conv:'', genre:'clip', fichiers:[], choisis:[], style:'', montres:24, vig:{} };
+
+function afficher(d) {
+  if (!d) return; S.d = d;
+  const r = d.resolve || {}, e = document.getElementById('etat');
+  e.className = 'etat' + (r.ouvert ? ' ok' : ''); e.querySelector('span').textContent = r.ouvert ? `${r.projet || 'Resolve'} › ${r.timeline || 'pas de timeline'}` : 'Resolve fermé';
+  if (!S.projet) { const c = d.choix || {}; const p = d.projets.find(x => x.id === c.projet) || d.projets.find(x => x.nom === 'Fantasy') || d.projets[0];
+    if (p) { S.projet = p.id; S.conv = (p.conversations.find(x => x.id === c.conversation) || p.conversations[0] || {}).id || ''; } }
+  dessiner(); charger();
+}
+function projet() { return (S.d.projets || []).find(x => x.id === S.projet); }
+function dessiner() {
+  const d = S.d, p = projet();
+  if (!d.moodix || !d.projets.length) { document.getElementById('corps').innerHTML = '<p class="vide">Aucun projet Moodix trouvé. Indique le dossier de Moodix dans le plugin (Réglages › Mes dossiers).</p>'; return taille(); }
+  let h = `<div class="etape"><h2><b>1</b>Projet Moodix</h2><div class="puces">${d.projets.map(x => `<button class="puce ${x.id === S.projet ? 'on' : ''}" data-p="${E(x.id)}">${E(x.nom)}</button>`).join('')}</div></div>`;
+  h += `<div class="etape"><h2><b>2</b>Vidéo</h2><div class="puces">${p ? p.conversations.map(c => `<button class="puce ${c.id === S.conv ? 'on' : ''}" data-c="${E(c.id)}" title="${E(c.titre)}">${E(c.titre.length > 34 ? c.titre.slice(0, 33) + '…' : c.titre)}<small>${c.clips} clips</small></button>`).join('') : ''}</div></div>`;
+  h += `<div class="etape"><h2><b>3</b>Tes clips<button class="act" id="tous">${S.choisis.length ? 'Tout enlever' : 'Tout prendre'}</button></h2>
+    <div class="filtres"><button data-g="clip" class="${S.genre === 'clip' ? 'on' : ''}">Clips</button><button data-g="image" class="${S.genre === 'image' ? 'on' : ''}">Images</button></div>
+    <div class="grille" id="grille">${grille()}</div>${S.fichiers.length > S.montres ? `<button class="plus" id="plus">Voir les ${S.fichiers.length - S.montres} autres</button>` : ''}</div>`;
+  h += `<div class="etape"><h2><b>4</b>Style</h2><div class="styles">${(d.styles || []).map(s => `<button class="st ${s.id === S.style ? 'on' : ''}" data-s="${E(s.id)}"><b>${E(s.nom)}</b><span>${s.plans} plans · ${s.duree} s</span></button>`).join('')}</div></div>`;
+  document.getElementById('corps').innerHTML = h; barre(); vignettes(); taille();
+}
+function grille() {
+  if (!S.fichiers.length) return `<p class="vide" style="grid-column:1/-1">${S.charge ? 'Rien ici.' : 'Chargement…'}</p>`;
+  return S.fichiers.slice(0, S.montres).map(f => { const i = S.choisis.indexOf(f.chemin);
+    return `<button class="t ${i >= 0 ? 'on' : ''}" data-f="${E(f.chemin)}" title="${E(f.nom)}"><img alt="" ${S.vig[f.chemin] ? `src="${S.vig[f.chemin]}" class="ok"` : ''}><span class="n">${i >= 0 ? i + 1 : ''}</span>${f.genre === 'image' ? '<span class="g">image</span>' : ''}</button>`; }).join('');
+}
+async function charger() {
+  S.fichiers = []; S.charge = false; S.montres = 24; dessiner();
+  const r = await outil({ action:'fichiers', projet:S.projet, conversation:S.conv, genre:S.genre }).catch(() => null);
+  S.fichiers = ((r && r.fichiers) || []).reverse();               // du plus ancien au plus récent : l'ordre de l'histoire
+  S.charge = true; dessiner();
+}
+let enCours = false;
+async function vignettes() {
+  if (enCours) return; const manque = S.fichiers.slice(0, S.montres).map(f => f.chemin).filter(c => !(c in S.vig));
+  if (!manque.length) return; enCours = true;
+  for (let i = 0; i < manque.length; i += 8) {
+    const r = await outil({ action:'vignettes', chemins:manque.slice(i, i + 8) }).catch(() => null);
+    Object.assign(S.vig, (r && r.vignettes) || Object.fromEntries(manque.slice(i, i + 8).map(c => [c, null])));
+    document.querySelectorAll('.t[data-f]').forEach(t => { const v = S.vig[t.dataset.f], im = t.querySelector('img'); if (v && !im.src) { im.src = v; im.className = 'ok'; } });
+  }
+  enCours = false; if (S.fichiers.slice(0, S.montres).some(f => !(f.chemin in S.vig))) vignettes();
+}
+function barre() {
+  const st = (S.d.styles || []).find(s => s.id === S.style), nb = S.choisis.length;
+  document.getElementById('res').innerHTML = nb || st ? `<b>${nb} ${S.genre === 'image' ? 'image' : 'clip'}${nb > 1 ? 's' : ''}</b>${st ? ' · style <b>' + E(st.nom) + '</b>' : ' · choisis un style'}` : 'Clique tes clips, dans l’ordre de l’histoire';
+  document.getElementById('monter').disabled = !nb;
+}
+function message(monter) {
+  const p = projet(), c = p && p.conversations.find(x => x.id === S.conv), st = (S.d.styles || []).find(s => s.id === S.style);
+  const ou = `projet Moodix « ${p ? p.nom : ''}${c ? ' › ' + c.titre : ''} »`;
+  if (!monter) return `Je regarde mes ${S.choisis.length || ''} ${S.genre === 'image' ? 'images' : 'clips'} du ${ou}${st ? `, je pense au style ${st.nom}` : ''}. Donne-moi ton avis avant de monter :\n${S.choisis.join('\n')}`;
+  return `Monte un edit${st ? ` dans le style ${st.nom} (resolve_styles « ${st.id} »)` : ''} avec mes ${S.choisis.length} ${S.genre === 'image' ? 'images' : 'clips'} du ${ou}, dans cet ordre :\n${S.choisis.join('\n')}\n` +
+         `Pose-moi seulement ce qui manque (${st ? '' : 'le style, '}la musique, le drop), une question à la fois avec des boutons.`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p) { S.projet = b.dataset.p; const p = projet(); S.conv = (p.conversations[0] || {}).id || ''; S.choisis = []; return charger(); }
+  if (b.dataset.c) { S.conv = b.dataset.c; S.choisis = []; return charger(); }
+  if (b.dataset.g) { S.genre = b.dataset.g; S.choisis = []; return charger(); }
+  if (b.dataset.s) { S.style = S.style === b.dataset.s ? '' : b.dataset.s; return dessiner(); }
+  if (b.dataset.f) { const i = S.choisis.indexOf(b.dataset.f); i >= 0 ? S.choisis.splice(i, 1) : S.choisis.push(b.dataset.f);
+    document.querySelectorAll('.t[data-f]').forEach(t => { const k = S.choisis.indexOf(t.dataset.f); t.classList.toggle('on', k >= 0); t.querySelector('.n').textContent = k >= 0 ? k + 1 : ''; });
+    document.getElementById('tous').textContent = S.choisis.length ? 'Tout enlever' : 'Tout prendre'; return barre(); }
+  if (b.id === 'tous') { S.choisis = S.choisis.length ? [] : S.fichiers.map(f => f.chemin); return dessiner(); }
+  if (b.id === 'plus') { S.montres += 24; return dessiner(); }
+  if (b.id === 'monter') return dire(message(true));
+  if (b.id === 'parler') return dire(S.choisis.length ? message(false) : 'Aide-moi à choisir les clips de mon montage dans mes projets Moodix.');
+});
+window.addEventListener('message', e => { const m = e.data; if (!m || m.jsonrpc !== '2.0') return;
+  if (m.id !== undefined && attente.has(m.id) && !m.method) { const a = attente.get(m.id); attente.delete(m.id); return m.error ? a.non(m.error) : a.ok(m.result); }
+  if (m.method === 'ui/notifications/tool-result') { const d = lire(m.params); if (d && d.projets) afficher(d); }
+  else if (m.id !== undefined && m.method) envoyer({ id:m.id, result:{} }); });
+demander('ui/initialize', { protocolVersion:'2026-01-26', appInfo:{ name:'Monteur Moodix', version:'1.6.0' }, appCapabilities:{} })
+  .then(() => envoyer({ method:'ui/notifications/initialized' })).catch(() => {});
+new ResizeObserver(taille).observe(document.body);
+</script></body></html>
