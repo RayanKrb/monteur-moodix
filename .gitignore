@@ -1,0 +1,21 @@
+# fichiers produits (supprimables) et caches
+__pycache__/
+_mcp_work/
+_sauvegardes/
+_tests/
+*.log
+# jamais de clé ici : Freesound est lue dans FREESOUND_API_KEY ou ~/.freesound_key
+.freesound_key
+
+monteur/_cache/
+monteur/demande.json
+monteur/journal.jsonl
+
+# couche perso : dossiers, styles et règles de la personne, jamais sur Git
+perso/
+plans/
+storyboard/
+CLAUDE.md
+TESTS.md
+# module de Blackmagic : copié depuis le dossier de Resolve par Installer.cmd
+extension/WorkflowIntegration.node

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
+<title>Suivi du montage</title>
+<style>
+  :root { --fond:#0c0b0e; --carte:#121116; --trait:#26232e; --texte:#eee8de; --doux:#8b8891; --accent:#d0cadd; --sur:#171320; --rouge:#f0938d; }
+  @media (prefers-color-scheme: light) { :root { --fond:#f6f6f1; --carte:#fff; --trait:#deded6; --texte:#16161a; --doux:#6b6b76; --accent:#4a3f6b; --sur:#fff; --rouge:#c0392b; } }
+  * { box-sizing:border-box; } body { margin:0; padding:14px; background:var(--fond); color:var(--texte); font:14px/1.45 system-ui,"Segoe UI",sans-serif; }
+  h1 { font-size:15px; margin:0; letter-spacing:.02em; } h2 { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--doux); margin:16px 0 8px; font-weight:600; }
+  .haut { display:flex; align-items:center; gap:10px; } .haut button { margin-left:auto; }
+  .pastille { width:9px; height:9px; border-radius:50%; background:var(--rouge); flex:none; } .pastille.ok { background:var(--accent); }
+  .carte { background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:12px; }
+  .ligne { display:flex; gap:8px; flex-wrap:wrap; } .doux { color:var(--doux); } .petit { font-size:12px; }
+  button { font:inherit; cursor:pointer; border-radius:999px; border:1px solid var(--trait); background:transparent; color:var(--texte); padding:6px 12px; }
+  button:hover { border-color:var(--accent); } button.fort { background:var(--accent); color:var(--sur); border-color:var(--accent); font-weight:600; }
+  .styles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
+  .style { text-align:left; border-radius:12px; padding:10px 12px; background:var(--carte); } .style b { display:block; margin-bottom:2px; }
+  ul { list-style:none; margin:0; padding:0; } li { display:flex; gap:8px; padding:5px 0; border-top:1px solid var(--trait); font-size:13px; } li:first-child { border-top:0; }
+  li .q { color:var(--doux); width:92px; flex:none; font-variant-numeric:tabular-nums; } li .raté { color:var(--rouge); }
+  .bande { position:relative; background:rgba(0,0,0,.25); border:1px solid var(--trait); border-radius:10px; padding:14px 6px 6px; margin-top:10px; overflow:hidden; }
+  .piste { position:relative; height:18px; margin-bottom:3px; } .piste.a { height:11px; }
+  .piste span { position:absolute; top:0; bottom:0; border-radius:3px; background:#b7c9eb; border-right:1.5px solid var(--fond); min-width:2px; }
+  .piste.v2 span { background:#c4b8ee; } .piste.a span { background:#87ba97; } .piste.a2 span { background:#d6b77e; }
+  .zone { position:absolute; left:6px; right:6px; top:0; bottom:0; pointer-events:none; } .marq { position:absolute; top:3px; width:5px; height:7px; border-radius:1px; background:#d6b77e; transform:translateX(-2px); }
+  .tete { position:absolute; top:0; bottom:0; width:1.5px; background:var(--rouge); }
+  .chiffres { display:flex; gap:14px; margin-top:8px; font-size:13px; color:var(--doux); } .chiffres b { color:var(--texte); font-weight:600; }
+  .tag { font-size:11px; border:1px solid var(--trait); border-radius:999px; padding:0 7px; color:var(--doux); margin-left:auto; flex:none; }
+</style></head><body>
+<div class="haut"><span class="pastille" id="pastille"></span><h1 id="titre">Suivi du montage</h1><button id="rafraichir">Rafraîchir</button></div>
+<div id="corps"><p class="doux">Chargement…</p></div>
+<script>
+const NOMS = { studio:'Montage', resolve_styles:'Styles', resolve_sauvegarde:'Sauvegarde', resolve_lire_montage:'Lecture du montage', resolve_poser:'Clip posé', resolve_remplacer:'Clip remplacé',
+  resolve_flash:'Flash', resolve_bruitages:'Bruitages', resolve_effet:'Effet', resolve_etalonnage:'Look', resolve_texte:'Texte', resolve_kicks:'Basses mesurées', resolve_audio:'Son',
+  resolve_timeline:'Timeline', resolve_medias:'Médias', resolve_projet:'Projet', resolve_plan:'Plan', resolve_aplat:'Noir / aplat', resolve_ia:'IA de Resolve', resolve_python:'Script', resolve_rendu:'Export' };
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let n = 0; const attente = new Map();
+const envoyer = m => window.parent.postMessage({ jsonrpc:'2.0', ...m }, '*');
+const demander = (method, params) => new Promise((ok, non) => { const id = ++n; attente.set(id, { ok, non }); envoyer({ id, method, params }); });
+const dire = texte => demander('ui/message', { role:'user', content:[{ type:'text', text:texte }] }).catch(() => {});
+function taille() { envoyer({ method:'ui/notifications/size-changed', params:{ width:document.documentElement.scrollWidth, height:document.documentElement.scrollHeight } }); }
+
+function bande(m) { const D = Math.max(m.duree_s, .01), p = x => (100 * x / D).toFixed(3) + '%';
+  const piste = (pl, cl) => `<div class="piste ${cl}">${pl.plans.map(c => `<span title="${E(c.nom)}" style="left:${p(c.debut_s)};width:${p(c.duree_s)}"></span>`).join('')}</div>`;
+  const nb = (m.video.find(v => v.piste === 1) || { plans: [] }).plans.length, sons = m.audio.reduce((x, v) => x + v.plans.length, 0);
+  return `<h2>Le montage</h2><div class="carte"><b>${E(m.nom)}</b><div class="bande"><div class="zone">${m.marqueurs.map(k => `<i class="marq" style="left:${p(k.s)}"></i>`).join('')}${m.tete_s != null && m.tete_s >= 0 && m.tete_s <= D ? `<i class="tete" style="left:${p(m.tete_s)}"></i>` : ''}</div>${[...m.video].reverse().map(v => piste(v, v.piste > 1 ? 'v2' : '')).join('')}${m.audio.map(a => piste(a, 'a' + (a.piste > 1 ? ' a2' : ''))).join('')}</div>
+    <div class="chiffres"><span><b>${nb}</b> plans</span><span><b>${m.duree_s.toFixed(1).replace('.', ',')} s</b></span><span><b>${sons}</b> sons</span><span><b>${m.marqueurs.length}</b> marqueurs</span></div>
+    <div class="ligne" style="margin-top:10px"><button data-dire="Regarde mon montage en entier (6 images avec resolve_voir) et dis-moi ce qui marche et ce qui cloche.">Un avis sur le montage</button><button data-dire="Montre-moi l'image sous la tête de lecture.">Voir l'image</button></div></div>`; }
+function afficher(d) {
+  if (!d) return;
+  const r = d.resolve || {}, dem = d.demande, act = d.dernieres_actions || [];
+  document.getElementById('pastille').className = 'pastille' + (r.ouvert ? ' ok' : '');
+  document.getElementById('titre').textContent = r.ouvert ? `${r.projet || 'Pas de projet'} › ${r.timeline || 'pas de timeline'}` : 'DaVinci Resolve est fermé';
+  let h = d.montage ? bande(d.montage) : '';
+  h += '<h2>La demande en cours</h2><div class="carte">' + (dem
+    ? `<div><b>${E(dem.timeline || 'Montage')}</b> <span class="doux">· style ${E(dem.style)} · ${E(dem.quand)}</span></div>
+       <div class="ligne" style="margin-top:10px"><button class="fort" data-dire="C'est choisi : monte ma demande de l'appli Monteur.">Monter cette demande</button>
+       <button data-dire="Vérifie le plan de ma demande avant de monter.">Vérifier d'abord</button></div>`
+    : '<span class="doux">Rien pour l’instant. Choisis un style ci-dessous, ou prépare ton montage dans l’extension de Resolve.</span>') + '</div>';
+  h += '<h2>Un nouveau montage</h2><div class="styles">' + (d.styles || []).map(s =>
+    `<button class="style" data-dire="Je veux un montage dans le style ${E(s.id)}."><b>${E(s.nom)}</b><span class="petit doux">${E(s.en_une_phrase)}</span></button>`).join('') + '</div>';
+  h += '<h2>Ce qui vient d’être fait</h2><div class="carte">' + (act.length ? '<ul>' + act.map(a =>
+    `<li><span class="q">${E(a.quand)}</span><span class="${a.ok ? '' : 'raté'}">${E(NOMS[a.outil] || a.outil)}${a.avec && (a.avec.commande || a.avec.action) ? ' · ' + E(a.avec.commande || a.avec.action) : ''}${a.ok ? '' : ' (raté)'}</span><span class="tag">${E(a.qui)}</span></li>`).join('') + '</ul>'
+    : '<span class="doux">Aucune action encore.</span>') + '</div>';
+  h += `<div class="ligne" style="margin-top:14px"><button data-dire="Lis le montage et dis-moi où on en est.">Où on en est ?</button><button data-dire="Fais une sauvegarde du montage.">Sauvegarder</button><button data-dire="Cherche-moi des bruitages pour ce montage.">Bruitages</button></div>`;
+  document.getElementById('corps').innerHTML = h; taille();
+}
+const lire = res => res && (res.structuredContent || (() => { try { const t = res.content.find(c => c.type === 'text').text; return JSON.parse(t.slice(t.indexOf('{'))); } catch { return null; } })());
+document.addEventListener('click', e => { const b = e.target.closest('[data-dire]'); if (b) dire(b.dataset.dire); });
+document.getElementById('rafraichir').onclick = () => demander('tools/call', { name:'resolve_suivi', arguments:{} }).then(r => afficher(lire(r))).catch(() => {});
+window.addEventListener('message', e => { const m = e.data; if (!m || m.jsonrpc !== '2.0') return;
+  if (m.id !== undefined && attente.has(m.id) && !m.method) { const a = attente.get(m.id); attente.delete(m.id); return m.error ? a.non(m.error) : a.ok(m.result); }
+  if (m.method === 'ui/notifications/tool-result') afficher(lire(m.params));
+  else if (m.id !== undefined && m.method) envoyer({ id:m.id, result:{} }); });
+demander('ui/initialize', { protocolVersion:'2026-01-26', appInfo:{ name:'Suivi du montage', version:'1.3.0' }, appCapabilities:{} })
+  .then(() => envoyer({ method:'ui/notifications/initialized' })).catch(() => {});
+new ResizeObserver(taille).observe(document.body);
+</script></body></html>

@@ -1,0 +1,6 @@
+{
+    "name": "monteur",
+    "version": "1.0.0",
+    "description": "Extension Monteur pour DaVinci Resolve",
+    "main": "main.js"
+}

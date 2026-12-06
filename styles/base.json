@@ -1,0 +1,116 @@
+{
+ "id": "base",
+ "nom": "BASE — coupes sur le rythme",
+ "reference": "Style d'exemple fourni avec le MCP",
+ "en_une_phrase": "Douze plans coupés sur les basses, deux flashs, sans ralenti.",
+ "pour_quelle_musique": "N'importe quel morceau régulier autour de 120 BPM.",
+ "tempo_ref": 120,
+ "duree_ref": 19.0,
+ "nb_plans_ref": 12,
+ "clips_a_prevoir": "12 clips de 2 à 4 secondes.",
+ "creneaux": [
+  {
+   "role": "accroche",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "le plan le plus fort en premier"
+  },
+  {
+   "role": "histoire",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 1.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 1.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": true
+  },
+  {
+   "role": "histoire",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 1.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 1.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": true
+  },
+  {
+   "role": "histoire",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "histoire",
+   "s": 1.0,
+   "vitesse": 100,
+   "note": "",
+   "flash": false
+  },
+  {
+   "role": "fin",
+   "s": 2.0,
+   "vitesse": 100,
+   "note": "un plan qui boucle avec le premier"
+  }
+ ],
+ "plan": {
+  "noir_avant_drop": 0,
+  "fondu_fin": 0,
+  "boucle": 0.5,
+  "impact": false,
+  "finition": []
+ },
+ "habillage": [
+  "Flash blanc sur les deux grandes coupes."
+ ],
+ "interdits": [
+  "Pas de zoom qui pulse sur le rythme."
+ ],
+ "vitrine": {
+  "titre": "Base",
+  "genre": "Exemple",
+  "accroche": "Des coupes propres sur le rythme, pour commencer.",
+  "musique": "Tout",
+  "energie": 3,
+  "video_finie": ""
+ }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.vaeloryne.monteur</Id>
+        <Name>Monteur Moodix</Name>
+        <Version>2.0</Version>
+        <Description>Moodix pour Resolve : le monteur IA (chat, suivi, styles, medias, Claude ou IA locale)</Description>
+        <FilePath>main.js</FilePath>
+    </Plugin>
+</BlackmagicDesign>

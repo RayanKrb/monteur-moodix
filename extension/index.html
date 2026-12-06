@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monteur Moodix</title>
+<style>
+@font-face{font-family:Gloock;src:url(/fonts/Gloock-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;src:url(/fonts/Jost-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--bg:#0c0b0e;--p1:#121116;--p2:#16141c;--p3:#211f2a;--line:rgba(238,232,222,.08);--line2:rgba(238,232,222,.17);--tx:#eee8de;--mu:#8b8891;--ac:#d0cadd;--ink:#171320;--drop:#f0938d;--fl:#c4b8ee;--son:#87ba97;--or:#d6b77e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:Jost,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{display:flex;flex-direction:column;height:100%;max-width:720px;margin:0 auto;position:relative}
+header{display:flex;align-items:center;gap:10px;padding:13px 14px 10px}
+.marque{font-family:Gloock,serif;font-size:19px;letter-spacing:.02em;display:flex;align-items:center;gap:9px;white-space:nowrap}.marque svg{flex:none}.marque small{font-family:Jost,sans-serif;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-left:8px;white-space:nowrap}
+.etat{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mu);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.etat span{overflow:hidden;text-overflow:ellipsis}.etat{padding:6px 10px;border-radius:999px;border:1px solid transparent}.etat:hover{border-color:var(--line2);color:var(--tx)}.etat b{font-weight:400;font-size:10px}
+.menu.haut{top:54px;bottom:auto;left:auto;right:12px;width:min(340px,calc(100% - 24px));z-index:25}
+.etat i{width:8px;height:8px;border-radius:50%;background:var(--mu);flex:none}.etat.ok i{background:var(--son);box-shadow:0 0 8px var(--son)}
+.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mu);flex:none;font-size:16px}.ic:hover{background:var(--p2);color:var(--tx)}
+nav{display:flex;gap:4px;padding:0 12px 10px;border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:8px 0;border-radius:10px;color:var(--mu);font-size:13.5px;position:relative}nav button.on{background:var(--p2);color:var(--tx)}
+nav button .pt{position:absolute;top:6px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--drop);display:none}nav button.neuf .pt{display:block}
+.vue{flex:1;min-height:0;display:none;flex-direction:column}.vue.on{display:flex}
+.fil{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.accueil{margin:auto 0;text-align:center;padding:10px 6px}
+.accueil h1{font-family:Gloock,serif;font-weight:400;font-size:34px;line-height:1.08;margin:0 0 8px}
+.accueil p{color:var(--mu);margin:0 0 22px}
+.idees{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.idee{padding:12px 14px;border-radius:14px;background:var(--p1);border:1px solid var(--line);font-size:14px;line-height:1.3;transition:.15s}
+.idee:hover{border-color:var(--ac);transform:translateY(-1px)}.idee small{display:block;color:var(--mu);font-size:12px;margin-top:3px}
+.msg{max-width:90%;padding:11px 15px;border-radius:16px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;animation:entre .2s ease}
+@keyframes entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.moi{align-self:flex-end;background:var(--ac);color:var(--ink);border-bottom-right-radius:5px}
+.msg.ia{align-self:flex-start;background:var(--p2);border-bottom-left-radius:5px}
+.msg.ia b{font-weight:600}.msg.ia code{background:var(--p3);padding:1px 6px;border-radius:5px;font-size:13px}
+.msg.erreur{align-self:flex-start;border:1px solid var(--drop);color:#f0938d;background:rgba(240,147,141,.08)}
+.outil{align-self:flex-start;display:flex;align-items:baseline;gap:9px;font-size:13px;color:var(--mu);padding:1px 6px;max-width:95%}
+.outil::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac);flex:none;transform:translateY(-1px)}
+.outil.rate{color:#f0938d}.outil.rate::before{background:var(--drop)}
+.outil small{color:#6b6963;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boutons{align-self:flex-start;display:flex;flex-wrap:wrap;gap:7px;max-width:95%}
+.boutons button{padding:9px 15px;border-radius:999px;border:1px solid var(--ac);color:var(--ac);font-size:14px;transition:.12s;text-align:left}
+.boutons button:hover{background:var(--ac);color:var(--ink)}.boutons.fait button{border-color:var(--line2);color:var(--mu);pointer-events:none}.boutons.fait button.pris{background:var(--p3);color:var(--tx)}
+.tuiles{align-self:flex-start;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;width:100%}
+.tuile{position:relative;border-radius:12px;overflow:hidden;background:var(--p1);border:1px solid var(--line);aspect-ratio:9/14;cursor:pointer;transition:.15s}
+.tuile:hover{border-color:var(--ac)}.tuile img{width:100%;height:100%;object-fit:cover;display:block}
+.tuile .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;font-size:10.5px;line-height:1.2;background:linear-gradient(transparent,rgba(12,11,14,.92));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tuile .tp{position:absolute;top:6px;left:6px;font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(12,11,14,.7);border:1px solid var(--line2)}
+.tuile.son{aspect-ratio:auto;grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:default}.tuile.son audio{flex:1;height:32px;min-width:0}
+.sons{align-self:stretch;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:6px}
+.sons h5{margin:8px 10px 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:500}
+.sonl{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:12px}.sonl:hover{background:var(--p2)}
+.sonl .jouer{width:34px;height:34px;border-radius:50%;background:var(--p3);display:grid;place-items:center;flex:none;font-size:13px}.sonl .jouer.on{background:var(--son);color:#0c1a11}
+.sonl .t{flex:1;min-width:0}.sonl .t b{display:block;font-weight:500;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sonl .t small{color:var(--mu);font-size:12px}
+.sonl .pr{padding:7px 13px;border-radius:999px;border:1px solid var(--ac);color:var(--ac);font-size:13px}.sonl .pr:hover{background:var(--ac);color:var(--ink)}
+.carte{align-self:stretch;background:linear-gradient(135deg,rgba(208,202,221,.10),rgba(208,202,221,.03));border:1px solid rgba(208,202,221,.32);border-radius:16px;padding:13px 15px}
+.carte b{font-weight:500}.carte p{margin:2px 0 10px;color:var(--mu);font-size:13.5px}
+.pense{align-self:flex-start;display:flex;gap:5px;padding:14px 16px;background:var(--p2);border-radius:16px}
+.pense i{width:7px;height:7px;border-radius:50%;background:var(--mu);animation:saut 1s infinite}.pense i:nth-child(2){animation-delay:.15s}.pense i:nth-child(3){animation-delay:.3s}
+@keyframes saut{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.vite{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}.vite::-webkit-scrollbar{display:none}
+.vite button{flex:none;padding:6px 12px;border-radius:999px;background:var(--p1);border:1px solid var(--line);font-size:12.5px;color:#cfcbc0}.vite button:hover{border-color:var(--ac);color:var(--tx)}
+.saisie{margin:0 12px 12px;background:var(--p1);border:1px solid var(--line2);border-radius:18px;padding:10px 10px 8px 14px;transition:.15s}
+.saisie:focus-within{border-color:var(--ac)}
+.saisie textarea{display:block;width:100%;background:none;border:0;outline:0;resize:none;color:var(--tx);font:inherit;line-height:1.45;max-height:140px;min-height:24px}
+.saisie textarea::placeholder{color:var(--mu)}
+.bas{display:flex;align-items:center;gap:8px;margin-top:6px}
+.choix{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:var(--p2);border:1px solid var(--line);font-size:13px;max-width:62%}
+.choix span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.choix:hover{border-color:var(--line2)}
+.choix{gap:6px;height:30px;padding:0 10px;border:0;border-radius:8px;background:rgba(238,232,222,.06);color:#d6d2cc;max-width:62%}.choix .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.choix .ef{color:var(--mu);flex:none}.choix svg{color:var(--mu);flex:none}
+.menu.mc{left:12px;right:auto;width:280px;padding:6px;border-radius:12px;background:rgba(24,23,28,.96);backdrop-filter:blur(18px)}
+.mc .ligne{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 12px;border-radius:8px}.mc .ligne:hover{background:rgba(238,232,222,.08)}
+.mc .ligne .lb{flex:1;color:#aaa7af;font-size:13px}.mc .ligne .vl{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--tx)}.mc .ligne .vl.off{color:#615e67}.mc .ligne::after{content:'›';color:var(--mu);font-size:16px}
+.mc .retour{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12.5px;padding:8px 10px}.mc .retour::before{content:'‹';font-size:16px}
+.mc button.it{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;font-size:14px;outline:0!important}.mc button.it small{margin-left:auto;font-size:11.5px;color:var(--mu)}.mc button.it.on::after{content:'✓';color:var(--ac);margin-left:8px}.mc button.it.on small{margin-left:auto}
+.mc .pied{display:block;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.mc .pied button{color:var(--mu);font-size:13px}
+#v-chat.depot .saisie{border-color:var(--ac);box-shadow:0 0 0 3px rgba(208,202,221,.18)}
+.choix i{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none}
+.pt2{width:36px;height:36px;border-radius:50%;background:var(--p2);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;flex:none;transition:.15s}.pt2:hover{border-color:var(--line2)}.pt2.on{background:var(--tx);border-color:var(--tx)}.pt2.rec{background:var(--drop);border-color:var(--drop);animation:bat 1s infinite}.pt2.att{opacity:.5;pointer-events:none}#voix{margin-left:auto}
+@keyframes bat{50%{box-shadow:0 0 0 7px rgba(240,147,141,.18)}}
+.rond{width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--ink);display:grid;place-items:center;font-size:17px;font-weight:700;transition:.15s}
+.rond:hover{filter:brightness(1.1)}.rond.stop{background:var(--drop);color:#2a0f0d;font-size:12px}
+.menu{position:absolute;left:12px;right:12px;bottom:74px;background:var(--p2);border:1px solid var(--line2);border-radius:16px;padding:8px;display:none;z-index:5;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:60%;overflow:auto}
+.menu.on{display:block}.menu h4,.tiroir h4{margin:8px 10px 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:500}
+.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px}.menu button:hover{background:var(--p3)}
+.menu button small{display:block;color:var(--mu);font-size:12px}.menu button.on{outline:1px solid var(--ac)}.menu button:disabled{opacity:.4;cursor:default}
+.defile{flex:1;overflow-y:auto;padding:14px}
+.style{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:9px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;background:var(--p1);cursor:pointer;transition:.15s}
+.style:hover{border-color:var(--ac)}
+.style .v{width:58px;aspect-ratio:9/14;border-radius:9px;overflow:hidden;background:var(--p3)}
+.style video{width:100%;height:100%;object-fit:cover;display:block}
+.style .c{min-width:0}
+.style h2{font-family:Gloock,serif;font-weight:400;font-size:19px;margin:0;line-height:1.15;display:flex;align-items:baseline;gap:8px}
+.style h2 small{font-family:Jost,sans-serif;font-size:11.5px;color:var(--mu);white-space:nowrap}
+.style p{margin:2px 0 6px;color:var(--mu);font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.style .ry{height:5px;margin-bottom:7px}
+.style .actions button{padding:5px 12px;font-size:12.5px}
+.ici{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;font-size:13px;color:var(--mu)}.ici b{color:var(--tx);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ici:hover{border-color:var(--ac)}.ici::after{content:'▸';margin-left:auto}
+.duo{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}.duo.un{grid-template-columns:1fr}.duo select{padding:8px 9px;font-size:13px;min-width:0}
+.ry{display:flex;gap:2px;height:10px;margin-bottom:10px}.ry span{background:rgba(255,255,255,.34);border-radius:2px;min-width:2px}.ry .r{background:var(--drop)}.ry .f{background:var(--fl)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.cta{background:var(--ac);color:var(--ink);font-weight:600;padding:9px 16px;border-radius:999px;font-size:13.5px}.cta:hover{filter:brightness(1.08)}
+.bt{padding:9px 14px;border-radius:999px;border:1px solid var(--line2);font-size:13.5px;background:rgba(12,11,14,.5)}.bt:hover{background:var(--p3)}.bt:disabled{opacity:.4;cursor:default}
+.bloc{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.bloc h3{margin:0 0 4px;font-size:16px;font-weight:500}.bloc>p{margin:0 0 12px;color:var(--mu);font-size:13.5px;line-height:1.4}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;transition:.12s}
+.opt:hover{border-color:var(--line2)}.opt.on{border-color:var(--ac);background:rgba(208,202,221,.07)}.opt:disabled{opacity:.4;cursor:default}
+.opt i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none}.opt.on i{border:5px solid var(--ac)}
+.puces{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.puces .prop{padding:8px 13px;border-radius:999px;border:1px solid var(--line2);font-size:13.5px}.puces .prop:hover{border-color:var(--ac);color:var(--ac)}
+details.bloc summary{cursor:pointer;font-size:15px;font-weight:500;list-style:none;display:flex;align-items:center;gap:8px}details.bloc summary::after{content:'▸';margin-left:auto;color:var(--mu)}details.bloc[open] summary::after{content:'▾'}details.bloc summary small{color:var(--mu);font-weight:400;font-size:12.5px}details.bloc[open] summary{margin-bottom:10px}details.bloc summary::-webkit-details-marker{display:none}.opt strong{font-weight:500;display:block}.opt small{color:var(--mu);font-size:12.5px}
+.reg{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin-top:12px;font-size:14px}
+.reg input[type=range]{grid-column:1/3;width:100%;accent-color:var(--ac)}.reg output{color:var(--ac);font-variant-numeric:tabular-nums}
+select{width:100%;background:var(--p2);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:inherit}
+.champ{display:block;margin-top:10px}.champ span{display:block;font-size:14px;margin-bottom:5px}.champ small{display:block;color:var(--mu);font-size:12px}.champ input{width:100%;background:var(--p2);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;outline:0}.champ input:focus{border-color:var(--ac)}
+.note{color:var(--mu);font-size:12.5px;line-height:1.4;margin-top:8px}
+/* suivi */
+.gros{font-family:Gloock,serif;font-size:24px;line-height:1.1;margin:0 0 2px}.sous{color:var(--mu);font-size:13px}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.chiffres div{background:var(--p2);border-radius:12px;padding:9px 10px}.chiffres b{display:block;font-size:19px;font-weight:500;font-variant-numeric:tabular-nums}.chiffres small{color:var(--mu);font-size:11.5px}
+.bande{cursor:pointer;position:relative;margin-top:12px;background:#09080b;border:1px solid var(--line);border-radius:12px;padding:16px 8px 8px;overflow:hidden}
+.piste{position:relative;height:22px;margin-bottom:3px}.piste.a{height:14px}
+.piste span{position:absolute;top:0;bottom:0;border-radius:3px;background:#b7c9eb;border-right:1.5px solid #0c0b0e;min-width:2px}
+.piste.v2 span{background:var(--fl)}.piste.a span{background:var(--son);opacity:.8}.piste.a2 span{background:var(--or)}
+.zone{position:absolute;left:8px;right:8px;top:0;bottom:0;pointer-events:none}
+.marq{position:absolute;top:4px;width:5px;height:8px;border-radius:1px;background:var(--or);transform:translateX(-2px)}
+.tete{position:absolute;top:0;bottom:0;width:1.5px;background:var(--drop)}
+.bulle{position:fixed;z-index:30;background:var(--p3);border:1px solid var(--line2);padding:5px 9px;border-radius:8px;font-size:12px;pointer-events:none;display:none;max-width:260px}
+.jr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}.jr:first-child{border-top:0}
+.jr time{color:var(--mu);font-size:12px;width:62px;flex:none;font-variant-numeric:tabular-nums}.jr .q{margin-left:auto;font-size:11px;color:var(--mu);border:1px solid var(--line);border-radius:999px;padding:0 8px;flex:none}
+.jr.rate span{color:#f0938d}.jr button.q{cursor:pointer;color:var(--tx)}.jr button.q:hover{border-color:var(--ac);color:var(--ac)}.jr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* médias */
+.filtres{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.filtres button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--mu)}.filtres button.on{background:var(--p3);color:var(--tx);border-color:var(--line2)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.tuile.coche{outline:2px solid var(--ac);outline-offset:-2px}.tuile .ck{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:rgba(12,11,14,.7);border:1.5px solid var(--line2);display:grid;place-items:center;font-size:12px;color:transparent}
+.tuile.coche .ck{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+.barre{position:absolute;left:12px;right:12px;bottom:12px;background:var(--p3);border:1px solid var(--line2);border-radius:16px;padding:10px 12px;display:none;align-items:center;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.7);z-index:6}
+.barre.on{display:flex}.barre span{flex:1;font-size:13.5px}
+/* tiroir des discussions + visionneuse */
+.voile{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none}.voile.on{display:block}
+.tiroir{position:absolute;top:0;bottom:0;left:0;width:min(86%,360px);background:var(--p1);border-right:1px solid var(--line2);z-index:21;transform:translateX(-102%);transition:.2s;display:flex;flex-direction:column;padding:12px 8px}
+.tiroir.on{transform:none}.tiroir .l{flex:1;overflow:auto}
+.dl{display:flex;align-items:center;width:100%;text-align:left;padding:10px 10px;border-radius:10px;gap:8px}.dl:hover{background:var(--p2)}.dl.on{background:var(--p3)}
+.dl div{flex:1;min-width:0}.dl b{display:block;font-weight:400;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dl small{color:var(--mu);font-size:12px}
+.dl .x{color:var(--mu);padding:4px 7px;border-radius:8px;visibility:hidden}.dl:hover .x{visibility:visible}.dl .x:hover{background:var(--drop);color:#fff}
+.vision{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.vision.on{display:flex}.vision img,.vision video{max-width:100%;max-height:calc(100% - 96px);border-radius:10px}
+.vision .nom{font-size:12.5px;color:var(--mu);text-align:center;word-break:break-all;max-width:100%}
+.toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;z-index:50;display:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--p3);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="app">
+ <header><button class="ic" id="b-disc" title="Mes discussions">☰</button><div class="marque"><svg viewBox="0 0 16 16" width="26" height="26"><rect width="16" height="16" rx="3.5" fill="#141318" stroke="rgba(238,232,222,.14)" stroke-width=".4"/><path d="M2.85 5.56A5.7 5.7 0 1 0 13.15 5.56A5.15 5.15 0 0 1 2.85 5.56Z" fill="#EEE8DE"/></svg><span>Monteur<small>Moodix</small></span></div><button class="etat" id="etat" title="Changer de timeline"><i></i><span>…</span><b>▾</b></button><button class="ic" id="b-pin" title="Garder le panneau au-dessus de Resolve">📌</button><button class="ic" id="b-reg" title="Réglages">⚙</button></header>
+ <nav><button data-v="chat" class="on">Chat</button><button data-v="suivi">Suivi<i class="pt"></i></button><button data-v="medias">Médias</button><button data-v="styles">Styles</button></nav>
+
+ <div class="vue on" id="v-chat" style="position:relative">
+  <div class="fil" id="fil"></div>
+  <div class="menu" id="menu"></div>
+  <div class="vite" id="vite"></div>
+  <div class="saisie">
+   <textarea id="texte" rows="1" placeholder="Dis-moi quoi monter, ou glisse un son ici"></textarea>
+   <div class="bas"><button class="choix" id="choix" title="Modèle et réflexion"><span class="nm">…</span><span class="ef"></span><svg viewBox="0 0 10 10" width="10" height="10"><path d="M2.5 3.8 5 6.3l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pt2" id="voix" title="Lire les réponses à voix haute">🔈</button><button class="pt2" id="mic" title="Dicter (clique, parle, reclique)">🎙</button><button class="rond" id="envoi" title="Envoyer">↑</button></div>
+  </div>
+ </div>
+
+ <div class="vue" id="v-suivi"><div class="defile" id="suivi"></div></div>
+ <div class="vue" id="v-medias" style="position:relative"><div class="defile" id="medias"></div><div class="barre" id="barre"><span></span><button class="bt" data-a="chat">En parler</button><button class="cta" data-a="importer">Importer dans Resolve</button></div></div>
+ <div class="vue" id="v-styles"><div class="defile" id="styles"></div></div>
+ <div class="vue" id="v-reglages"><div class="defile" id="reglages"></div></div>
+
+ <div class="menu haut" id="menu-tl"></div>
+ <div class="voile" id="voile"></div>
+ <aside class="tiroir" id="tiroir"><button class="cta" id="b-neuf" style="margin:4px 6px 10px">Nouvelle discussion</button><h4>Mes discussions</h4><div class="l" id="liste"></div></aside>
+ <div class="toast" id="toast"></div>
+</div>
+<div class="bulle" id="bulle"></div>
+<div class="vision" id="vision"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const api=async(u,d)=>{const r=await fetch(u,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});return r.json()};
+const ech=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=f=>encodeURIComponent(f);
+const EXT={png:'image',jpg:'image',jpeg:'image',webp:'image',mp4:'clip',webm:'clip',mov:'clip',wav:'son',mp3:'son',flac:'son',ogg:'son',m4a:'son'};
+const genre=f=>EXT[(String(f).split('.').pop()||'').toLowerCase()];
+const base=f=>String(f).split(/[\\/]/).pop();
+const RE_CHEMIN=/[A-Za-z]:[\\/][^\n\r"<>|*?`]*?\.(?:png|jpe?g|webp|mp4|webm|mov|wav|mp3|flac|ogg|m4a)\b/gi;
+const RE_CHOIX=/\[\[\s*choix\s*:\s*([^\]]+)\]\]/gi;
+let E=null,occupe=false,direct=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function duree(s){s=Math.max(0,+s||0);const m=Math.floor(s/60);return m?`${m} min ${String(Math.round(s%60)).padStart(2,'0')}`:`${s.toFixed(s<10?1:0).replace('.',',')} s`}
+
+/* ───── texte de l'IA : gras, chemins → vignettes, [[choix]] → boutons ───── */
+function decouper(t){const choix=[];t=String(t).replace(RE_CHOIX,(_,c)=>{c.split('|').map(x=>x.trim()).filter(Boolean).forEach(x=>choix.push(x));return ''});
+ const fichiers=[...new Set((t.match(RE_CHEMIN)||[]).map(x=>x.trim()))];
+ let propre=t;fichiers.forEach(f=>{propre=propre.split('\n').map(l=>l.trim()===f||l.trim()==='`'+f+'`'||l.trim()==='- '+f?'':l).join('\n')});
+ return{texte:propre.replace(/\n{3,}/g,'\n\n').trim(),choix:choix.slice(0,6),fichiers}}
+const riche=s=>ech(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
+function tuile(f,coche){const g=genre(f);if(g==='son')return `<div class="tuile son"><span class="tp" style="position:static">Son</span><audio controls preload="none" src="/media?f=${U(f)}"></audio></div>`;
+ return `<div class="tuile" data-f="${ech(f)}" title="${ech(base(f))}"><img loading="lazy" src="/vignette?f=${U(f)}" alt=""><span class="tp">${g==='clip'?'▶ Clip':'Image'}</span>${coche?'<span class="ck">✓</span>':''}<span class="nm">${ech(base(f))}</span></div>`}
+
+/* ───── chat ───── */
+const IDEES=[['Où j’en suis ?','Relire la timeline ouverte'],['Nouveau montage','Choisir un style et mes clips'],['Regarde mon montage','L’IA voit l’image et te dit'],['Des bruitages','Écouter et choisir']];
+const DEMANDES={'Où j’en suis ?':'Relis ma timeline ouverte et dis-moi en quelques lignes où j’en suis.','Nouveau montage':'Je veux faire un nouveau montage. Propose-moi mes styles avec des boutons et pose-moi les questions une par une.','Regarde mon montage':'Regarde l’image sous ma tête de lecture (resolve_voir), montre-la-moi et dis-moi ce que tu en penses.','Des bruitages':'Je veux ajouter des bruitages à mon montage. Demande-moi quel genre de son je cherche.'};
+const VITE=[['Où j’en suis ?',()=>envoyer(DEMANDES['Où j’en suis ?'])],['Sauvegarder',sauvegarder],['Voir l’image',voirImage],['Bruitages',()=>envoyer(DEMANDES['Des bruitages'])],['Basses',()=>envoyer('Pose les marqueurs sur les basses du morceau de la timeline ouverte.')],['Vérifier',()=>envoyer('Vérifie le montage ouvert par rapport à son style et dis-moi ce qui cloche.')],['Annuler la dernière modif',()=>envoyer('Je veux revenir à la sauvegarde d’avant. Montre-moi les dernières sauvegardes avec des boutons et demande-moi laquelle restaurer.')]];
+function nomMoteur(){const r=E.reglages;if(r.moteur==='claude')return 'Claude'+(r.claudeModele?' '+r.claudeModele[0].toUpperCase()+r.claudeModele.slice(1):'');if(r.moteur==='local'){const m=E.locaux.find(x=>x.fichier===r.localModele);return 'Local · '+(m?m.nom.split('.').pop():'Moodix')}const c=E.connexions.find(x=>'distant:'+x.id===r.moteur);return c?c.nom:'IA'}
+async function rafraichir(){E=await api('/api/etat');const e=$('#etat'),r=E.resolve;e.className='etat'+(r.ouvert?' ok':'');e.querySelector('span').textContent=r.ouvert?(r.timeline||r.projet||'Resolve ouvert'):'Resolve fermé';pilule();$('#b-pin').style.opacity=E.reglages.epingle?1:.35;
+ if($('#v-reglages').classList.contains('on'))dessinerReglages();
+ if(E.demande&&E.demande.date>+(localStorage.demandeVue||0)&&!occupe){localStorage.demandeVue=E.demande.date;carteDemande(E.demande)}}
+function accueil(){$('#fil').innerHTML=`<div class="accueil"><h1>On monte quoi ?</h1><p>Parle-moi comme à ton monteur. Je pilote DaVinci Resolve et Moodix.</p><div class="idees">${IDEES.map(i=>`<button class="idee" data-t="${i[0]}">${i[0]}<small>${i[1]}</small></button>`).join('')}</div></div>`;$$('.idee').forEach(b=>b.onclick=()=>envoyer(DEMANDES[b.dataset.t]))}
+function ajouter(cl,html){const a=$('.accueil');if(a)a.remove();const d=document.createElement('div');d.className=cl;d.innerHTML=html;const p=$('.pense');p?$('#fil').insertBefore(d,p):$('#fil').appendChild(d);bas();return d}
+function bas(){const f=$('#fil');f.scrollTop=f.scrollHeight}
+function carteDemande(d){const c=ajouter('carte',`<b>Ta demande est prête</b><p>${ech(d.timeline||'Montage')} · style ${ech(d.style)} · ${ech(d.quand)}</p><div class="actions"><button class="cta">Monter maintenant</button><button class="bt">Vérifier d’abord</button></div>`);
+ c.querySelector('.cta').onclick=()=>envoyer('C’est choisi : monte ma demande.');c.querySelector('.bt').onclick=()=>envoyer('C’est choisi, mais vérifie d’abord le plan de ma demande par rapport à son style et dis-moi ce qui cloche avant de monter.')}
+/* un évènement du fil → ce qu'on voit */
+function montrer(e,vivant){
+ if(e.type==='moi')return ajouter('msg moi',ech(e.texte));
+ if(e.type==='outil')return ajouter('outil',`<span>${ech(e.nom)}</span>${e.detail?`<small>${ech(e.detail)}</small>`:''}`);
+ if(e.type==='rate')return ajouter('outil rate',`<span>Ça n’a pas marché</span><small>${ech(e.texte)}</small>`);
+ if(e.type==='erreur')return ajouter('msg erreur',ech(e.texte));
+ if(e.type==='medias')return ajouter('tuiles',e.fichiers.map(f=>tuile(f)).join(''));
+ if(e.type==='sons')return carteSons(e);
+ if(e.type==='texte'){const d=decouper(e.texte);if(d.texte)ajouter('msg ia',riche(d.texte));if(d.fichiers.length)ajouter('tuiles',d.fichiers.map(f=>tuile(f)).join(''));
+  if(d.choix.length){const b=ajouter('boutons'+(vivant?'':' fait'),d.choix.map(c=>`<button>${ech(c)}</button>`).join(''));b.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(occupe)return;b.classList.add('fait');x.classList.add('pris');envoyer(x.textContent)})}}}
+let lecteur=null;
+function carteSons(e){const c=ajouter('sons',`<h5>${e.sons.length} sons${e.requete?' pour « '+ech(e.requete)+' »':''}</h5>`+e.sons.map((s,i)=>`<div class="sonl" data-i="${i}"><button class="jouer" ${s.ecouter?'':'disabled'}>▶</button><div class="t"><b>${ech(s.nom||'Son')}</b><small>${duree(s.duree_s)} · ${ech(s.source)} · ${ech(s.licence||'')}</small></div><button class="pr">Choisir</button></div>`).join(''));
+ c.querySelectorAll('.sonl').forEach(l=>{const s=e.sons[+l.dataset.i],j=l.querySelector('.jouer');
+  j.onclick=()=>{if(lecteur){lecteur.pause();$$('.jouer.on').forEach(x=>{x.classList.remove('on');x.textContent='▶'});if(lecteur.src===s.ecouter){lecteur=null;return}}lecteur=new Audio(s.ecouter);lecteur.play().catch(()=>toast('Impossible de lire ce son'));j.classList.add('on');j.textContent='■';lecteur.onended=()=>{j.classList.remove('on');j.textContent='▶';lecteur=null}};
+  l.querySelector('.pr').onclick=()=>{if(lecteur)lecteur.pause();envoyer(`Je choisis le son « ${s.nom} » (source ${s.source}, id ${s.id}). Demande-moi où le poser si tu ne sais pas.`)}})}
+function redessiner(fil){$('#fil').innerHTML='';if(!fil.length)return accueil();fil.forEach((e,i)=>montrer(e,i===fil.length-1));bas()}
+function etatEnvoi(o){occupe=o;const b=$('#envoi');b.className='rond'+(o?' stop':'');b.textContent=o?'■':'↑';b.title=o?'Arrêter':'Envoyer';const p=$('.pense');if(o&&!p){const d=document.createElement('div');d.className='pense';d.innerHTML='<i></i><i></i><i></i>';$('#fil').appendChild(d);bas()}if(!o&&p)p.remove()}
+async function envoyer(t){t=(t||$('#texte').value).trim();if(!t||occupe)return;$('#texte').value='';hauteur();voir('chat');$$('.boutons:not(.fait)').forEach(b=>b.classList.add('fait'));etatEnvoi(true);direct=null;if(window.speechSynthesis)speechSynthesis.cancel();
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte:t})});
+  if(!r.ok){const j=await r.json();ajouter('msg erreur',ech(j.erreur||'Erreur'))}
+  else{const lec=r.body.getReader(),dec=new TextDecoder();let tampon='';for(;;){const{done,value}=await lec.read();if(done)break;tampon+=dec.decode(value,{stream:true});let i;while((i=tampon.indexOf('\n\n'))>=0){const l=tampon.slice(0,i);tampon=tampon.slice(i+2);if(!l.startsWith('data: '))continue;const e=JSON.parse(l.slice(6));
+   if(e.type==='delta'){if(!direct){direct=ajouter('msg ia','');direct.brut=''}direct.brut+=e.texte;direct.innerHTML=riche(direct.brut.replace(RE_CHOIX,'').replace(/\[\[[^\]]*$/,''));bas()}
+   else{if(direct){direct.remove();direct=null}if(e.type!=='fin')montrer(e,true);if(e.type==='texte')parlerHaut(e.texte)}}}}}
+ catch(e){ajouter('msg erreur','Le panneau a perdu le contact avec son moteur.')}
+ if(direct){direct.remove();direct=null}etatEnvoi(false);rafraichir();if($('#v-suivi').classList.contains('on'))dessinerSuivi();else $('nav [data-v=suivi]').classList.add('neuf')}
+function hauteur(){const t=$('#texte');t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}
+$('#texte').oninput=hauteur;$('#texte').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();envoyer()}};
+$('#envoi').onclick=()=>occupe?api('/api/stop',{}):envoyer();
+$('#vite').innerHTML=VITE.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).join('');$$('#vite button').forEach(b=>b.onclick=()=>VITE[+b.dataset.i][1]());
+/* dictée (le moteur de Moodix) et lecture à voix haute */
+let prise=null;
+function wav16(pcm){const b=new ArrayBuffer(44+pcm.length*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);
+ for(let i=0;i<pcm.length;i++){const x=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return b}
+async function dicter(){const b=$('#mic');
+ if(prise){prise.rec.stop();return}
+ if(E&&E.dictee===false)return toast('La dictée de Moodix n’est pas installée');
+ let flux;try{flux=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}})}catch(e){return toast('Micro refusé ou introuvable')}
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ const rec=new MediaRecorder(flux),bouts=[];prise={rec};b.classList.add('rec');b.textContent='■';
+ rec.ondataavailable=e=>bouts.push(e.data);
+ rec.onstop=async()=>{flux.getTracks().forEach(t=>t.stop());prise=null;b.classList.remove('rec');b.classList.add('att');b.textContent='…';
+  try{const ctx=new AudioContext(),son=await ctx.decodeAudioData(await new Blob(bouts).arrayBuffer());ctx.close();
+   if(son.duration<.4)throw new Error('Trop court');
+   const hors=new OfflineAudioContext(1,Math.ceil(son.duration*16000),16000),src=hors.createBufferSource();src.buffer=son;src.connect(hors.destination);src.start();
+   const rendu=await hors.startRendering(),r=await fetch('/api/dictee',{method:'POST',headers:{'Content-Type':'audio/wav'},body:wav16(rendu.getChannelData(0))}),j=await r.json();
+   if(j.erreur)throw new Error(j.erreur);
+   if(j.texte){const t=$('#texte');t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+j.texte;hauteur();t.focus()}else toast('Je n’ai rien entendu')}
+  catch(e){toast(String(e.message||e).slice(0,80))}
+  b.classList.remove('att');b.textContent='🎙'};
+ rec.start()}
+$('#mic').onclick=dicter;
+function parlerHaut(t){if(localStorage.voix!=='1'||!window.speechSynthesis)return;t=String(t).replace(RE_CHOIX,'').replace(RE_CHEMIN,'').replace(/[*`#_]/g,'').trim();if(!t)return;
+ const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));u.lang='fr-FR';if(v.length)u.voice=v.find(x=>/natural|online|denise|henri/i.test(x.name))||v[0];u.rate=1.08;speechSynthesis.speak(u)}
+function boutonVoix(){const on=localStorage.voix==='1';$('#voix').classList.toggle('on',on);$('#voix').textContent=on?'🔊':'🔈'}
+$('#voix').onclick=()=>{localStorage.voix=localStorage.voix==='1'?'0':'1';boutonVoix();if(localStorage.voix!=='1'&&window.speechSynthesis)speechSynthesis.cancel();toast(localStorage.voix==='1'?'Je lis mes réponses à voix haute':'Je ne parle plus')};boutonVoix();
+/* actions directes (sans IA) */
+async function outil(nom,args){const r=await api('/api/outil',{nom,args});if(r.erreur||!r.ok)throw new Error(r.erreur||(r.texte||'').split('\n')[0]||'Raté');return r}
+async function sauvegarder(){if(!E.resolve.ouvert)return toast('Resolve est fermé');toast('Je sauvegarde…');try{await outil('resolve_sauvegarde',{action:'sauver',label:'bouton'});toast('Timeline sauvegardée');if($('#v-suivi').classList.contains('on'))dessinerSuivi()}catch(e){toast(e.message.slice(0,80))}}
+async function voirImage(){if(!E.resolve.ouvert)return toast('Resolve est fermé');toast('Je prends l’image…');try{const r=await outil('resolve_voir',{});const f=r.donnees.vues[0].chemin;voir('chat');ajouter('tuiles',tuile(f));vision(f)}catch(e){toast(e.message.slice(0,80))}}
+
+/* ───── visionneuse ───── */
+function vision(f){const g=genre(f),v=$('#vision'),lisible=g==='image'||/\.(mp4|webm)$/i.test(f);
+ v.innerHTML=(g==='image'?`<img src="/media?f=${U(f)}">`:lisible?`<video src="/media?f=${U(f)}" controls autoplay loop></video>`:`<img src="/vignette?f=${U(f)}">`)+`<div class="nom">${ech(f)}</div><div class="actions"><button class="cta" data-a="poser">Poser sur la timeline</button><button class="bt" data-a="importer">Importer</button><button class="bt" data-a="moodix">Refaire avec Moodix</button><button class="bt" data-a="parler">En parler</button><button class="bt" data-a="fermer">Fermer</button></div>`;
+ v.classList.add('on');const fermer=()=>{v.classList.remove('on');v.innerHTML=''};
+ v.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(e.target===v||a==='fermer')return fermer();if(a==='poser'){fermer();envoyer(`Pose ce fichier sur ma timeline : ${f}\nDemande-moi où si tu ne sais pas.`)}
+  if(a==='parler'){fermer();voir('chat');$('#texte').value=f+'\n';hauteur();$('#texte').focus()}if(a==='importer'){importer([f]);fermer()}if(a==='moodix'){fermer();voir('chat');$('#texte').value=`Avec Moodix, à partir de ce fichier : ${f}
+Je veux `;hauteur();$('#texte').focus()}}}
+async function importer(l){if(!E.resolve.ouvert)return toast('Resolve est fermé');toast('J’importe dans Resolve…');try{await outil('resolve_medias',{action:'importer',chemins:l});toast(l.length>1?l.length+' fichiers importés dans Master':'Importé dans Master')}catch(e){toast(e.message.slice(0,80))}}
+document.addEventListener('click',e=>{const t=e.target.closest('.tuile[data-f]');if(!t)return;if(t.closest('#medias')&&e.target.closest('.ck')){t.classList.toggle('coche');return barre()}vision(t.dataset.f)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#menu').classList.remove('on');$('#vision').classList.remove('on');$('#vision').innerHTML='';tiroir(false)}});
+
+/* ───── modèle et réflexion : une pilule, un menu à deux lignes (comme Moodix) ───── */
+const NIV={low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max'},ANC={faible:'low',moyen:'medium',eleve:'high'};
+function niveaux(){const r=E.reglages;if(r.moteur==='claude')return Object.keys(NIV);if(r.moteur==='local')return['on','off'];return['low','medium','high']}
+function reflexion(){const r=E.reglages;if(r.moteur==='local')return r.reflexionLocale===false?'Off':'On';const n=ANC[r.effort]||r.effort||'medium';return NIV[niveaux().includes(n)?n:'medium']}
+function pilule(){const b=$('#choix');b.querySelector('.nm').textContent=nomMoteur();b.querySelector('.ef').textContent=reflexion()}
+function menuMC(vue){const m=$('#menu');m.className='menu mc on';m.dataset.q='ia';const o=options();
+ if(!vue){m.innerHTML=`<button class="ligne" data-v="modele"><span class="lb">Modèle</span><span class="vl">${ech(nomMoteur())}</span></button><button class="ligne" data-v="reflexion"><span class="lb">Réflexion</span><span class="vl ${reflexion()==='Off'?'off':''}">${reflexion()}</span></button>`;
+  m.querySelectorAll('.ligne').forEach(b=>b.onclick=e=>{e.stopPropagation();menuMC(b.dataset.v)});return}
+ if(vue==='modele'){m.innerHTML='<button class="retour">Modèle</button>'+o.map((x,i)=>`<button class="it ${x.actif?'on':''}" data-i="${i}" ${x.ok?'':'disabled'} title="${ech(x.note)}">${ech(x.nom)}${x.id==='local'?'<small>local</small>':x.id.startsWith('distant')?'<small>connexion</small>':''}</button>`).join('')+'<span class="pied"><button class="it" data-r="1">Changer de modèle…</button></span>';
+  m.querySelectorAll('.it[data-i]').forEach(b=>b.onclick=e=>{e.stopPropagation();choisir(o[+b.dataset.i])});m.querySelector('[data-r]').onclick=()=>{m.classList.remove('on');voir('reglages')}}
+ else{const r=E.reglages,l=niveaux(),act=r.moteur==='local'?(r.reflexionLocale===false?'off':'on'):(ANC[r.effort]||r.effort||'medium');
+  m.innerHTML='<button class="retour">Réflexion</button>'+l.map(k=>`<button class="it ${k===act?'on':''}" data-k="${k}">${k==='on'?'On':k==='off'?'Off':NIV[k]}</button>`).join('')+`<p class="note" style="margin:6px 12px 6px;font-size:12px">${r.moteur==='local'?'Off : répond plus vite, sans réfléchir.':'Plus haut = plus malin, mais plus lent.'}</p>`;
+  m.querySelectorAll('.it').forEach(b=>b.onclick=async e=>{e.stopPropagation();const k=b.dataset.k;await api('/api/reglages',r.moteur==='local'?{reflexionLocale:k==='on'}:{effort:k});m.classList.remove('on');await rafraichir();toast('Réflexion : '+b.textContent)})}
+ m.querySelector('.retour').onclick=e=>{e.stopPropagation();menuMC()}}
+
+/* ───── glisser un fichier dans le chat (son, image, clip) ───── */
+(()=>{const z=$('#v-chat');let n=0;const a=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+ z.addEventListener('dragenter',e=>{if(!a(e))return;e.preventDefault();n++;z.classList.add('depot')});
+ z.addEventListener('dragover',e=>{if(a(e))e.preventDefault()});
+ z.addEventListener('dragleave',()=>{if(--n<=0){n=0;z.classList.remove('depot')}});
+ z.addEventListener('drop',async e=>{if(!a(e))return;e.preventDefault();n=0;z.classList.remove('depot');
+  for(const f of e.dataTransfer.files){toast('Je range '+f.name+'…');try{const r=await fetch('/api/deposer?nom='+U(f.name),{method:'POST',body:f}).then(x=>x.json());if(r.erreur)throw new Error(r.erreur);
+    const t=$('#texte');t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+r.chemin+'\n';hauteur();toast(r.genre==='son'?(r.deja?'Ce son est déjà dans ta banque':'Son ajouté à ta banque de sons'):'Fichier ajouté');M.projets=null}catch(x){toast(x.message.slice(0,90))}}
+  $('#texte').focus()});
+ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault())})();
+
+/* ───── choix de l'IA ───── */
+function options(){const r=E.reglages,o=[['','Claude','Ton abonnement, modèle par défaut.'],['opus','Claude Opus','Le plus fort, pour les gros montages.'],['sonnet','Claude Sonnet','Rapide et solide.'],['haiku','Claude Haiku','Le plus rapide, pour les petites actions.']].map(c=>({id:'claude',cm:c[0],nom:c[1],note:c[2],ok:E.claude.pret}));
+ if(E.llama)E.locaux.forEach(m=>o.push({id:'local',modele:m.fichier,nom:'Local · '+m.nom.split('.').pop(),note:`Sur ta carte graphique, ${m.go} Go. Gratuit, hors ligne.`,ok:true}));
+ E.connexions.forEach(c=>o.push({id:'distant:'+c.id,nom:c.nom,note:c.modele+(c.cle?'':' · pas de clé dans Moodix'),ok:c.cle}));
+ return o.map(x=>({...x,actif:x.id===r.moteur&&(x.id!=='local'||x.modele===r.localModele)&&(x.id!=='claude'||x.cm===(r.claudeModele||''))}))}
+async function choisir(o){await api('/api/reglages',o.id==='local'?{moteur:'local',localModele:o.modele}:o.id==='claude'?{moteur:'claude',claudeModele:o.cm}:{moteur:o.id});await api('/api/nouveau',{});$('#menu').classList.remove('on');await rafraichir();accueil();toast('C’est '+nomMoteur()+' qui répond')}
+$('#choix').onclick=e=>{e.stopPropagation();const m=$('#menu');if(m.classList.contains('on')&&m.dataset.q==='ia'){m.classList.remove('on');return}menuMC()};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#choix'))$('#menu').classList.remove('on')});
+
+/* ───── choix de la timeline (en haut à droite) ───── */
+$('#etat').onclick=()=>{const m=$('#menu-tl'),r=E.resolve;if(!m.classList.toggle('on'))return;
+ if(!r.ouvert){m.innerHTML='<h4>DaVinci Resolve est fermé</h4><p class="note" style="margin:6px 10px 10px">Ouvre Resolve : je le vois tout seul.</p>';return}
+ const l=(r.timelines||[]);m.innerHTML=`<h4>${ech(r.projet||'Projet')}</h4>`+(l.map(t=>`<button class="${t===r.timeline?'on':''}" data-t="${ech(t)}">${ech(t)}</button>`).join('')||'<p class="note" style="margin:6px 10px 10px">Aucune timeline dans ce projet.</p>')+'<p class="note" style="margin:8px 10px 6px">Je suis toujours la timeline ouverte dans Resolve. Pour changer de projet, change-le dans Resolve.</p>';
+ m.querySelectorAll('button').forEach(b=>b.onclick=async()=>{m.classList.remove('on');if(occupe)return toast('Attends la fin de la réponse');toast('J’ouvre '+b.dataset.t);try{await outil('resolve_timeline',{action:'ouvrir',nom:b.dataset.t});await rafraichir();if($('#v-suivi').classList.contains('on'))dessinerSuivi()}catch(e){toast(e.message.slice(0,80))}})};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu-tl')&&!e.target.closest('#etat'))$('#menu-tl').classList.remove('on')});
+
+/* ───── discussions ───── */
+function tiroir(o){$('#tiroir').classList.toggle('on',o);$('#voile').classList.toggle('on',o);if(o)listeDisc()}
+async function listeDisc(){const[l,c]=await Promise.all([api('/api/discussions'),api('/api/discussion')]);
+ $('#liste').innerHTML=l.map(d=>`<div class="dl ${d.id===c.id?'on':''}" data-id="${d.id}"><div><b>${ech(d.titre)}</b><small>${new Date(d.maj).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${d.messages} message${d.messages>1?'s':''}</small></div><button class="x" title="Mettre à la corbeille">✕</button></div>`).join('')||'<p class="note" style="padding:0 10px">Tes discussions apparaîtront ici.</p>';
+ $$('#liste .dl').forEach(el=>{el.onclick=async e=>{if(occupe)return toast('Attends la fin de la réponse');if(e.target.closest('.x')){await api('/api/jeter',{id:el.dataset.id});toast('Mise à la corbeille (rien n’est supprimé)');const c2=await api('/api/discussion');redessiner(c2.fil);return listeDisc()}
+  const d=await api('/api/ouvrir',{id:el.dataset.id});redessiner(d.fil);tiroir(false);voir('chat');rafraichir()}})}
+$('#b-pin').onclick=async()=>{await api('/api/reglages',{epingle:!E.reglages.epingle});await rafraichir();toast(E.reglages.epingle?'Le panneau reste au-dessus de Resolve':'Le panneau peut passer derrière Resolve')};
+$('#b-disc').onclick=()=>tiroir(true);$('#voile').onclick=()=>tiroir(false);
+$('#b-neuf').onclick=async()=>{await api('/api/nouveau',{});etatEnvoi(false);accueil();tiroir(false);voir('chat')};
+
+/* ───── suivi (en direct) ───── */
+const NOMS={studio:'Montage',resolve_styles:'Styles',resolve_sauvegarde:'Sauvegarde',resolve_lire_montage:'Lecture du montage',resolve_poser:'Clip posé',resolve_remplacer:'Clip remplacé',resolve_flash:'Flash',resolve_bruitages:'Bruitages',resolve_effet:'Effet',resolve_etalonnage:'Look',resolve_texte:'Texte',resolve_kicks:'Basses',resolve_audio:'Son',resolve_timeline:'Timeline',resolve_medias:'Médias',resolve_projet:'Projet',resolve_plan:'Réglage d’un plan',resolve_aplat:'Noir / aplat',resolve_ia:'IA de Resolve',resolve_voir:'Image du montage',resolve_python:'Script',resolve_rendu:'Export'};
+function bande(m){const D=Math.max(m.duree_s,.01),p=x=>(100*x/D).toFixed(3)+'%';
+ const piste=(pl,cl)=>`<div class="piste ${cl}">${pl.plans.map(c=>`<span style="left:${p(c.debut_s)};width:${p(c.duree_s)}" data-b="${ech(c.nom)} · ${duree(c.duree_s)}"></span>`).join('')}</div>`;
+ return `<div class="bande" data-d="${D}"><div class="zone">${m.marqueurs.map(k=>`<i class="marq" style="left:${p(k.s)}" data-b="${ech(k.texte||'Marqueur')} · ${duree(k.s)}"></i>`).join('')}${m.tete_s!=null&&m.tete_s>=0&&m.tete_s<=D?`<i class="tete" style="left:${p(m.tete_s)}"></i>`:''}</div>${[...m.video].reverse().map(v=>piste(v,v.piste>1?'v2':'')).join('')}${m.audio.map(a=>piste(a,'a'+(a.piste>1?' a2':''))).join('')}</div>`}
+function propositions(r,m,s){const p=[];if(!r.ouvert)return p;
+ if(s.demande)p.push(['Monter ta demande',`${s.demande.timeline||'Montage'}, style ${s.demande.style}`,'C’est choisi : monte ma demande.']);
+ if(!m){p.push(['Commencer un montage','Choisir un style, la musique et tes clips','Je veux faire un nouveau montage. Propose-moi mes styles avec des boutons et pose-moi les questions une par une.']);return p}
+ const sons=m.audio.reduce((x,v)=>x+(v.piste>1?v.plans.length:0),0),kicks=m.marqueurs.length;
+ p.push(['Un avis sur le montage','L’IA regarde 6 images et te dit ce qui cloche',`Regarde mon montage en entier : prends 6 images réparties sur la durée (resolve_voir avec secondes), regarde-les, et dis-moi en quelques lignes ce qui marche et ce qui cloche (cadrage, look, texte, filigrane). Finis par des propositions en boutons.`]);
+ if(kicks<4)p.push(['Repérer les basses','Des marqueurs sur chaque kick, pour caler les coupes','Pose les marqueurs sur les basses du morceau de la timeline ouverte.']);
+ if(sons<3)p.push(['Ajouter des bruitages','Des sons gratuits calés sur tes transitions','Regarde mon montage et propose-moi où mettre des bruitages (transitions, coups, flashs). Demande-moi le genre de son avec des boutons, puis cherche.']);
+ p.push(['Vérifier le rythme','Par rapport à ton style validé','Relis ma timeline, dis-moi à quel style elle ressemble et vérifie le rythme par rapport à ce style. Dis-moi ce qui cloche, sans rien modifier.']);
+ p.push(['Essayer un look','3 looks à comparer sur l’image','Regarde l’image sous ma tête de lecture et propose-moi 3 looks différents avec des boutons. Ne touche à rien avant mon choix.']);
+ return p.slice(0,5)}
+const ouverts={};
+async function dessinerSuivi(){$$('#suivi details').forEach(d=>ouverts[d.dataset.o]=d.open);$('nav [data-v=suivi]').classList.remove('neuf');let s;try{s=await api('/api/suivi')}catch{return}
+ const r=s.resolve||{},m=s.montage,a=s.dernieres_actions||[],nb=m?m.video.reduce((x,v)=>x+(v.piste===1?v.plans.length:0),0):0;
+ let h='<div class="bloc">';
+ if(!r.ouvert)h+='<p class="gros">Resolve est fermé</p><p class="sous">Ouvre DaVinci Resolve : le suivi se met à jour tout seul.</p>';
+ else if(!m)h+=`<p class="gros">${ech(r.projet||'Pas de projet')}</p><p class="sous">Aucune timeline ouverte. Ouvre un projet et une timeline dans Resolve.</p>`;
+ else h+=`<p class="gros">${ech(m.nom)}</p><p class="sous">${ech(r.projet)} · page ${ech(r.page||'')}</p>${bande(m)}<div class="chiffres"><div><b>${nb}</b><small>plans</small></div><div><b>${duree(m.duree_s)}</b><small>durée</small></div><div><b>${m.audio.reduce((x,v)=>x+v.plans.length,0)}</b><small>sons</small></div><div><b>${m.marqueurs.length}</b><small>marqueurs</small></div></div>
+  <div class="actions" style="margin-top:12px"><button class="cta" id="s-sauver">Sauvegarder</button><button class="bt" id="s-voir">Voir l’image</button><button class="bt" id="s-planche">Tous les plans</button><button class="bt" id="s-avis">Demander un avis</button></div><div class="grille" id="s-vues" style="margin-top:12px"></div>`;
+ h+='</div>';
+ const prop=propositions(r,m,s);if(prop.length)h+=`<div class="bloc"><h3>Et maintenant ?</h3><div class="puces">${prop.map((p,i)=>`<button class="prop" data-i="${i}" title="${ech(p[1])}">${ech(p[0])}</button>`).join('')}</div></div>`;
+ if(s.demande)h+=`<div class="bloc"><h3>Ta demande en attente</h3><p>${ech(s.demande.timeline||'Montage')} · style ${ech(s.demande.style)} · ${ech(s.demande.quand)}</p><div class="actions"><button class="cta" id="s-monter">Monter maintenant</button></div></div>`;
+ h+=`<details class="bloc" ${ouverts.fait?'open':''} data-o="fait"><summary>Ce qui vient d’être fait<small>${a.length}</small></summary>${a.length?a.map(x=>`<div class="jr ${x.ok?'':'rate'}"><time>${ech((x.quand||'').split(' ').pop())}</time><span>${ech(NOMS[x.outil]||x.outil)}${x.avec&&(x.avec.commande||x.avec.action)?' · '+ech(x.avec.commande||x.avec.action):''}${x.ok?'':' (raté)'}</span><i class="q">${ech(x.qui)}</i></div>`).join(''):'<p class="note">Aucune action encore.</p>'}</details>`;
+ if(m)h+=`<details class="bloc" id="s-sauv" ${ouverts.sauv?'open':''} data-o="sauv"><summary>Sauvegardes</summary><div class="l"><p class="note">…</p></div></details>`;
+ h+=`<details class="bloc" id="s-moodix" ${ouverts.moodix?'open':''} data-o="moodix"><summary>Moodix</summary><p class="note">…</p></details>`;
+ const y=$('#suivi').scrollTop,vues=$('#s-vues')?$('#s-vues').innerHTML:'';$('#suivi').innerHTML=h;if($('#s-vues'))$('#s-vues').innerHTML=vues;$('#suivi').scrollTop=y;
+ const bd=$('#suivi .bande');if(bd)bd.onclick=async e=>{const z=bd.querySelector('.zone').getBoundingClientRect(),t=Math.max(0,Math.min(1,(e.clientX-z.left)/z.width))*+bd.dataset.d;try{await outil('resolve_tete',{a_seconde:+t.toFixed(3)});dessinerSuivi()}catch(x){toast(x.message.slice(0,80))}};
+ const pl=$('#s-planche');if(pl)pl.onclick=async()=>{const v1=(m.video.find(v=>v.piste===1)||{plans:[]}).plans.slice(0,24);if(!v1.length)return;pl.disabled=true;toast(`Je prends ${v1.length} images (${Math.round(v1.length*1.6)} s)…`);
+  try{const r=await outil('resolve_voir',{secondes:v1.map(c=>+(c.debut_s+c.duree_s/2).toFixed(3))});$('#s-vues').innerHTML=r.donnees.vues.map(v=>tuile(v.chemin)).join('');$$('#s-vues .nm').forEach((n,i)=>n.textContent='Plan '+(i+1)+' · '+duree(v1[i].duree_s));toast('Voilà tes plans')}catch(x){toast(x.message.slice(0,80))}pl.disabled=false};
+ $$('#suivi .prop').forEach(b=>b.onclick=()=>envoyer(prop[+b.dataset.i][2]));
+ const lie=(id,f)=>{const b=$(id);if(b)b.onclick=f};lie('#s-sauver',sauvegarder);lie('#s-voir',voirImage);lie('#s-avis',()=>envoyer(DEMANDES['Regarde mon montage']));lie('#s-monter',()=>envoyer('C’est choisi : monte ma demande.'));
+ if(m)api('/api/outil',{nom:'resolve_sauvegarde',args:{action:'lister'}}).then(x=>{const b=$('#s-sauv .l'),l=(x.donnees||[]).slice(0,6);if(!b)return;b.innerHTML=l.map(f=>{const k=/^(\d{4})-(\d\d)-(\d\d)_(\d\d)h(\d\d)\d*_(.*)\.drt$/.exec(f);return `<div class="jr"><time>${k?k[3]+'/'+k[2]+' '+k[4]+':'+k[5]:''}</time><span>${ech((k?k[6]:f).replace(/_/g,' ').replace(/^auto avant /,'avant '))}</span><button class="q" data-f="${ech(f)}">Revenir ici</button></div>`}).join('')||'<p class="note">Aucune sauvegarde encore.</p>';
+  b.querySelectorAll('button').forEach(q=>q.onclick=()=>envoyer(`Je veux revenir à la sauvegarde ${q.dataset.f}. Demande-moi de confirmer avec des boutons, puis restaure-la (la version actuelle doit rester gardée).`))}).catch(()=>{});
+ if(E.moodixMcp)api('/api/moodix').then(x=>{const b=$('#s-moodix');if(b)b.querySelector('.note').outerHTML=`<p class="note" style="white-space:pre-wrap;margin:0">${ech(x.ok?x.texte.split('\n').slice(0,8).join('\n'):'Moodix ne répond pas (appli fermée ?).')}</p>`}).catch(()=>{});
+ else $('#s-moodix').remove()}
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-b]'),b=$('#bulle');if(!t){b.style.display='none';return}b.textContent=t.dataset.b;b.style.display='block';b.style.left=Math.min(innerWidth-270,e.clientX+12)+'px';b.style.top=(e.clientY+14)+'px'});
+
+/* ───── médias (Moodix, projets) ───── */
+const M={source:'moodix',d:'',genre:'',projets:null,pm:null,projet:'',conv:''};
+function choixM(){const x=(M.pm||[]).find(y=>y.id===M.projet);if(!x)return null;const c=x.conversations.find(y=>y.id===M.conv);return{projet:x.nom,conversation:c?c.titre:''}}
+async function chargerPM(){if(!E.moodix){M.pm=[];return}M.pm=await api('/api/moodix-projets');if(!M.projet&&E.reglages.projetMoodix){M.projet=E.reglages.projetMoodix;M.conv=E.reglages.convMoodix||''}if(M.projet&&!M.pm.some(x=>x.id===M.projet)){M.projet='';M.conv=''}}
+function garderPM(){api('/api/reglages',{projetMoodix:M.projet,convMoodix:M.conv}).then(r=>{E.reglages=r.reglages||E.reglages;E.reglages.projetMoodix=M.projet;E.reglages.convMoodix=M.conv;dessinerStyles()})}
+async function dessinerMedias(){if(!M.projets)M.projets=await api('/api/projets');if(!M.pm)await chargerPM();
+ if(M.source==='moodix'&&!E.moodix){if(!M.projets.length){$('#medias').innerHTML='<p class="note">Indique le dossier de tes vidéos dans les réglages (roue en haut à droite) pour voir tes médias ici.</p>';return}M.source='projet';M.d=M.projets[0].dossier}
+ const pm=M.source==='moodix'?M.pm.find(x=>x.id===M.projet):null,cv=pm&&pm.conversations.find(c=>c.id===M.conv);
+ const l=await api(`/api/medias?source=${M.source}&d=${U(M.d)}&genre=${M.genre}&projet=${U(pm?M.projet:'')}&conv=${U(cv?M.conv:'')}`);
+ const clips=l.filter(m=>m.genre==='clip');
+ $('#medias').innerHTML=`<div class="duo ${pm?'':'un'}"><select id="m-src">${M.pm.length?`<optgroup label="Projets Moodix">${M.pm.map(x=>`<option value="pm:${ech(x.id)}" ${pm&&pm.id===x.id?'selected':''}>${ech(x.nom)}</option>`).join('')}</optgroup>`:''}${E.moodix?`<option value="moodix" ${M.source==='moodix'&&!pm?'selected':''}>Dernières créations</option>`:''}<optgroup label="Mes dossiers">${M.projets.map(p=>`<option value="${ech(p.dossier)}" ${M.source!=='moodix'&&M.d===p.dossier?'selected':''}>${ech(p.univers)} › ${ech(p.nom)}</option>`).join('')}</optgroup></select>
+  ${pm?`<select id="m-conv"><option value="">Toutes les vidéos</option>${pm.conversations.map(c=>`<option value="${ech(c.id)}" ${M.conv===c.id?'selected':''}>${ech(c.titre)} (${c.clips} clips)</option>`).join('')}</select>`:''}</div>
+  <div class="filtres" style="margin-top:10px">${[['','Tout'],['image','Images'],['clip','Clips'],['son','Sons']].map(f=>`<button data-g="${f[0]}" class="${M.genre===f[0]?'on':''}">${f[1]}</button>`).join('')}${cv&&clips.length?'<button class="cta" id="m-monter" style="margin-left:auto;color:var(--ink);padding:6px 13px">Monter cette vidéo</button>':''}</div>
+  <div class="grille">${l.map(m=>tuile(m.chemin,true)).join('')||'<p class="note">Rien ici.</p>'}</div><div style="height:70px"></div>`;
+ $('#m-src').onchange=e=>{const v=e.target.value;if(v.startsWith('pm:')){M.source='moodix';M.projet=v.slice(3);M.conv='';garderPM()}else{M.source=v==='moodix'?'moodix':'projet';M.d=v==='moodix'?'':v;if(v==='moodix'){M.projet='';M.conv='';garderPM()}}dessinerMedias()};
+ if($('#m-conv'))$('#m-conv').onchange=e=>{M.conv=e.target.value;garderPM();dessinerMedias()};
+ if($('#m-monter'))$('#m-monter').onclick=()=>{const c=l.filter(m=>m.genre==='clip').slice(0,40).reverse().map(m=>m.chemin);voir('chat');envoyer(`Je veux monter « ${cv.titre} » (projet Moodix « ${pm.nom} »). Ses ${c.length} clips, du plus ancien au plus récent :\n${c.join('\n')}\nPose-moi les questions une par une, avec des boutons : le style, la musique, puis les clips à garder.`)};
+ $$('#medias .filtres button[data-g]').forEach(b=>b.onclick=()=>{M.genre=b.dataset.g;dessinerMedias()});barre()}
+function barre(){const c=$$('#medias .tuile.coche').map(t=>t.dataset.f),b=$('#barre');b.classList.toggle('on',c.length>0);b.querySelector('span').textContent=c.length+' choisi'+(c.length>1?'s':'');
+ b.querySelector('[data-a=importer]').onclick=()=>{importer(c);$$('#medias .tuile.coche').forEach(t=>t.classList.remove('coche'));barre()};
+ b.querySelector('[data-a=chat]').onclick=()=>{voir('chat');$('#texte').value='Voici mes fichiers :\n'+c.join('\n')+'\n';hauteur();$('#texte').focus()}}
+
+/* ───── styles ───── */
+async function atelier(){toast('J’ouvre l’atelier…');const r=await api('/api/atelier',{});window.open(r.url,'atelier','width=1340,height=900')}
+async function dessinerStyles(){const s=await api('/api/styles');if(!M.pm)await chargerPM();const c=choixM();$('#styles').innerHTML=(E.moodix?`<button class="ici" id="st-ici">Projet Moodix <b>${c?ech(c.projet+(c.conversation?' › '+c.conversation:'')):'à choisir'}</b></button>`:'')+s.map(x=>`<div class="style" data-id="${x.id}"><div class="v">${x.apercu?`<video src="/apercu?style=${x.id}#t=3" muted loop playsinline preload="metadata"></video>`:''}</div><div class="c"><h2>${x.titre}<small>${x.plans} plans · ${x.duree} s</small></h2><p>${x.accroche}</p><div class="ry">${x.rythme.map(c=>`<span class="${c[1]}" style="flex:${c[0]}"></span>`).join('')}</div><div class="actions"><button class="cta" data-a="clips">Mes clips</button><button class="bt" data-a="chat">En parler</button></div></div></div>`).join('');
+ if($('#st-ici'))$('#st-ici').onclick=()=>voir('medias');
+ $$('.style').forEach(el=>{const v=el.querySelector('video');el.onmouseenter=()=>v&&v.play().catch(()=>{});el.onmouseleave=()=>v&&v.pause();
+  el.querySelector('[data-a=clips]').onclick=e=>{e.stopPropagation();atelier()};
+  el.querySelector('[data-a=chat]').onclick=e=>{e.stopPropagation();envoyer(`Je veux faire un montage dans le style ${el.querySelector('h2').firstChild.textContent}${(c=>c?` avec mon projet Moodix « ${c.projet}${c.conversation?' › '+c.conversation:''} »`:'')(choixM())}. Pose-moi les questions une par une, avec des boutons.`)}})}
+
+/* ───── réglages (comme dans Moodix) ───── */
+function dessinerReglages(){const r=E.reglages,o=options();
+ $('#reglages').innerHTML=`<div class="bloc"><h3>Qui répond dans le chat</h3><p>Change quand tu veux. Changer d’IA commence une nouvelle discussion (l’ancienne est gardée).</p>${o.map((x,i)=>`<button class="opt ${x.actif?'on':''}" data-i="${i}" ${x.ok?'':'disabled'}><i></i><span><strong>${ech(x.nom)}</strong><small>${ech(x.note)}</small></span></button>`).join('')}</div>
+ <div class="bloc"><h3>IA locale</h3><p>Le modèle de Moodix, sur ta carte graphique. Elle la partage avec Resolve : garde un petit contexte pendant un montage.</p>
+  <div class="reg"><label>Contexte (mémoire de la discussion)</label><output id="o-ctx"></output><input type="range" id="r-ctx" min="4096" max="65536" step="4096" value="${r.contexte}">
+  <label>Longueur max d’une réponse</label><output id="o-max"></output><input type="range" id="r-max" min="512" max="16384" step="512" value="${r.maxTokens}">
+  <label>Créativité (température)</label><output id="o-temp"></output><input type="range" id="r-temp" min="0" max="1.5" step="0.05" value="${r.temperature}">
+  <label>Couches sur la carte graphique</label><output id="o-gpu"></output><input type="range" id="r-gpu" min="0" max="999" step="1" value="${r.gpuLayers}"></div>
+  <p class="note">${E.localLance?'IA locale chargée en ce moment. Changer le contexte ou les couches la recharge.':'IA locale pas chargée : elle se lance au premier message (30 s environ).'}</p></div>
+ <div class="bloc"><h3>Moodix</h3><p>Donner les outils de Moodix à l’IA locale et aux connexions (Claude les a toujours). L’IA locale peut seulement regarder Moodix, pas générer : elle partage la carte graphique.</p><button class="opt ${r.outilsMoodix?'on':''}" id="r-moodix" ${E.moodixMcp?'':'disabled'}><i></i><span><strong>${r.outilsMoodix?'Outils Moodix donnés':'Outils Moodix retirés'}</strong><small>${E.moodixMcp?'Créer des images et des clips depuis le chat':'MCP Moodix introuvable sur ce PC'}</small></span></button></div>
+ <div class="bloc"><h3>Mes dossiers</h3><p>Ils restent sur ce PC, dans le dossier « perso » du MCP. Colle le chemin complet d’un dossier.</p>
+  ${[['dossier_travail','Dossier de travail','Là où l’IA travaille et lit tes règles'],['dossier_videos','Dossier de mes vidéos','Celui qui range tes projets (IMAGES, CLIPS, SONS, EXPORT)'],['sons','Banque de musiques','Facultatif'],['bruitages','Dossier des bruitages','Où ranger les sons téléchargés'],['moodix','Dossier de Moodix','Facultatif : IA locale, dictée, tes créations']].map(c=>`<label class="champ"><span>${c[1]}<small>${c[2]}</small></span><input data-k="${c[0]}" value="${ech(E.perso[c[0]]||'')}" spellcheck="false"></label>`).join('')}
+  <label class="champ"><span>Clé Freesound<small>${E.perso.freesound?'Une clé est enregistrée. Laisse vide pour la garder.':'Pour chercher plus de bruitages (gratuite sur freesound.org). Sans clé, la recherche marche avec l’autre banque.'}</small></span><input data-k="freesound" type="password" placeholder="${E.perso.freesound?'••••••••':'colle ta clé ici'}" autocomplete="off"></label>
+  <div class="actions" style="margin-top:12px"><button class="cta" id="r-perso">Enregistrer</button></div>
+  <p class="note">${E.perso.moodix&&!E.perso.moodixTrouve?'Le dossier de Moodix indiqué est introuvable.':E.moodix?'Moodix est branché.':'Sans Moodix : le chat avec Claude et tout le montage marchent, il manque seulement l’IA locale, la dictée et l’onglet de tes créations.'}</p></div>
+ <div class="bloc"><h3>Connexions</h3><p>Celles de Moodix (OpenRouter, ChatGPT…). Pour en ajouter une ou changer une clé : Moodix › Paramètres.</p>${E.connexions.map(c=>`<p class="note" style="margin:4px 0"><b style="color:var(--tx);font-weight:500">${ech(c.nom)}</b> · ${ech(c.modele)} · ${c.cle?'clé enregistrée':'pas de clé'}</p>`).join('')||'<p class="note">Aucune.</p>'}</div>`;
+ $$('#reglages .opt[data-i]').forEach(b=>b.onclick=()=>choisir(o[+b.dataset.i]).then(dessinerReglages));
+ $('#r-perso').onclick=async()=>{const d={};$$('#reglages .champ input').forEach(i=>{if(i.dataset.k!=='freesound'||i.value.trim())d[i.dataset.k]=i.value});const r=await api('/api/perso',d);if(r.erreur)return toast(r.erreur.slice(0,80));M.projets=null;await rafraichir();dessinerStyles();dessinerReglages();toast('Dossiers enregistrés')};
+ $('#r-moodix').onclick=()=>api('/api/reglages',{outilsMoodix:!r.outilsMoodix}).then(rafraichir);
+ const lie=(id,o2,cle,aff)=>{const i=$(id),out=$(o2);const m=()=>out.textContent=aff(+i.value);m();i.oninput=m;i.onchange=()=>api('/api/reglages',{[cle]:+i.value})};
+ lie('#r-ctx','#o-ctx','contexte',v=>Math.round(v/1024)+' k');lie('#r-max','#o-max','maxTokens',v=>v+' mots env.');lie('#r-temp','#o-temp','temperature',v=>v.toFixed(2).replace('.',','));lie('#r-gpu','#o-gpu','gpuLayers',v=>v>=999?'toutes':v)}
+
+/* ───── navigation ───── */
+function voir(v){$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.vue').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ if(v==='reglages')dessinerReglages();if(v==='suivi')dessinerSuivi();if(v==='medias')dessinerMedias();if(v==='chat')bas()}
+$$('nav button').forEach(b=>b.onclick=()=>voir(b.dataset.v));$('#b-reg').onclick=()=>voir($('#v-reglages').classList.contains('on')?'chat':'reglages');
+(async()=>{await rafraichir();dessinerStyles();const c=await api('/api/discussion');redessiner(c.fil);if(c.occupe){etatEnvoi(true);const t=setInterval(async()=>{const x=await api('/api/discussion');if(!x.occupe){clearInterval(t);etatEnvoi(false);redessiner(x.fil)}},2000)}})();
+setInterval(()=>{if(!occupe)rafraichir();if($('#v-suivi').classList.contains('on')&&!document.hidden)dessinerSuivi()},5000);
+</script>
+</body>
+</html>
